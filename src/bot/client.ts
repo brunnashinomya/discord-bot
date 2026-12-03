@@ -4,6 +4,9 @@ import { ALL_COMMANDS, commandMap, registerAllComponentHandlers } from '../comma
 import { env } from '../config/env.js';
 import { onReactionForApprovals } from '../economy/approvals.js';
 import { onMessageForHearts, onReactionForHearts } from '../economy/hearts.js';
+import { syncAlphaTesters } from '../members/alphaTester.js';
+import { refreshPinnedRules } from '../cards/rulesPanel.js';
+import { onReactionForMemeViral } from '../economy/memeViral.js';
 import { logger } from '../util/logger.js';
 import { onMemberJoin, onMemberUpdate } from '../verification/onVerified.js';
 import { buildSlashJson, dispatchComponent, handlePrefixMessage, handleSlash } from './commands.js';
@@ -54,6 +57,8 @@ export function createClient(): Client {
         logger.info(`Registered ${n} slash commands in ${guild.name}`);
       }
       await resumeDrops(c);
+      await refreshPinnedRules(guild);
+      await syncAlphaTesters(guild).catch((err: unknown) => logger.error({ err }, 'Alpha Tester sync failed'));
       logger.info(`Ready in ${guild.name} (${guild.memberCount} members)`);
     }),
   );
@@ -76,8 +81,10 @@ export function createClient(): Client {
       if (reaction.partial) reaction = await reaction.fetch();
       if (!inGuild(reaction.message.guildId)) return;
       if (await onReactionForDrops(reaction, user)) return;
-      if (await onReactionForApprovals(reaction, user)) return;
-      await onReactionForHearts(reaction, user);
+      const approval = await onReactionForApprovals(reaction, user);
+      // Viral memes: every reaction in #memes counts, approved or not (the approval emoji itself is ignored).
+      await onReactionForMemeViral(reaction);
+      if (!approval) await onReactionForHearts(reaction, user);
     }),
   );
 

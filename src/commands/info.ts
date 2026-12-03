@@ -1,17 +1,27 @@
 import { EmbedBuilder } from 'discord.js';
 import { usageOf, type Command } from '../bot/commands.js';
-import { isAdmin, isModerator } from '../bot/permissions.js';
+import { isAdmin, isModerator, isStaff } from '../bot/permissions.js';
 import { chunkText, getRulesText } from '../economy/rulesText.js';
 
+/** Only you see the rules; Team and moderators can choose to show them to the whole channel. */
 export const cardsRulesCommand: Command = {
   name: 'cards-rules',
   aliases: ['rules-cards', 'how'],
-  description: 'How to earn new cards',
+  description: 'How to earn new cards (only you see it)',
   category: 'info',
+  options: [
+    {
+      name: 'show',
+      description: 'Team and moderators: show the rules to everyone here (default: only you)',
+      type: 'string',
+      choices: ['me', 'everyone'],
+    },
+  ],
   async run(ctx) {
     const text = await getRulesText();
     const embeds = chunkText(text).map((chunk) => new EmbedBuilder().setColor(0xf2c14e).setDescription(chunk));
-    await ctx.reply({ embeds });
+    const toEveryone = ctx.str('show') === 'everyone' && isStaff(ctx.member);
+    await ctx.reply({ embeds }, toEveryone ? undefined : { private: true });
   },
 };
 
@@ -19,7 +29,7 @@ const CATEGORY_TITLE: Record<Command['category'], string> = {
   cards: '🃏 Cards',
   leaderboards: '🏆 Leaderboards',
   player: '📝 Player',
-  casino: '🎰 Casino (♠ spades)',
+  casino: '🎰 Arcade · "play money" (♠ spades)',
   info: 'ℹ️ Info',
   moderation: '🛡️ Moderators',
 };
@@ -47,7 +57,7 @@ export function makeHelpCommand(all: () => Command[]): Command {
           value: cmds.map((c) => `\`${usageOf(c)}\` ${c.description}`).join('\n').slice(0, 1024),
         });
       }
-      await ctx.reply({ embeds: [embed] }, { ephemeral: true });
+      await ctx.reply({ embeds: [embed] }, { private: true });
     },
   };
 }

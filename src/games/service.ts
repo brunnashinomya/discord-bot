@@ -34,7 +34,7 @@ export async function consumePlay(member: GuildMember): Promise<number> {
     });
     return limit - updated.plays;
   });
-  if (left < 0) throw new UserError(`You used all **${limit}** casino plays for today. Come back tomorrow! 🌙`);
+  if (left < 0) throw new UserError(`You used all **${limit}** arcade plays for today. Come back tomorrow! 🌙`);
   await recordInteraction(identity(member), 'gamesPlayed');
   return left;
 }
@@ -47,13 +47,13 @@ export async function refundPlay(memberId: string): Promise<void> {
   });
 }
 
-/** Throws if games are disabled or the command is used outside #casino. */
-export function assertCasinoChannel(channel: GuildTextBasedChannel): void {
-  if (!game().spades.enabled) throw new UserError('Casino games are disabled right now.');
-  const ref = game().channels.casino;
-  const casino = resolveChannel(channel.guild, ref);
+/** Throws if games are disabled or the command is used outside the arcade channel. */
+export function assertArcadeChannel(channel: GuildTextBasedChannel): void {
+  if (!game().spades.enabled) throw new UserError('Mini-games are disabled right now.');
+  const ref = game().channels.arcade;
+  const arcade = resolveChannel(channel.guild, ref);
   const id = channel.isThread() ? (channel.parentId ?? channel.id) : channel.id;
-  if (casino && !channelMatches(channel.guild, id, ref)) throw new UserError(`Casino games are played in ${casino}.`);
+  if (arcade && !channelMatches(channel.guild, id, ref)) throw new UserError(`Mini-games are played in ${arcade}.`);
 }
 
 /** Converts a game reward into ♠ points (an "instant" reward is worth one full card). */
@@ -69,7 +69,7 @@ export async function rewardSpades(
     pointsPerCard: cfg.pointsPerCard,
     maxCardsPerDay: cfg.maxCardsPerDay,
   });
-  await announceGrants(channel, member, res.granted, 'winning at the casino ♠');
+  await announceGrants(channel, member, res.granted, 'winning in the arcade ♠');
   return res;
 }
 

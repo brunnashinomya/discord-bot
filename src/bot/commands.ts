@@ -36,6 +36,10 @@ export interface OptionSpec {
 
 export type Access = 'everyone' | 'moderator' | 'admin';
 export type Reply = string | BaseMessageOptions;
+export interface ReplyOptions {
+  ephemeral?: boolean;
+  private?: boolean;
+}
 
 export interface CommandContext {
   guild: Guild;
@@ -47,8 +51,12 @@ export interface CommandContext {
   str(name: string): string | undefined;
   int(name: string): number | undefined;
   user(name: string): GuildMember | undefined;
-  /** Replies to the command. `ephemeral` only hides the reply for slash commands. Returns the sent message. */
-  reply(payload: Reply, opts?: { ephemeral?: boolean }): Promise<Message | null>;
+  /**
+   * Replies to the command. Returns the sent message.
+   * `ephemeral` hides the reply for slash commands only (a !prefix reply stays public).
+   * `private` hides it for slash commands, and for !prefix commands sends it by DM (see replyByDm).
+   */
+  reply(payload: Reply, opts?: ReplyOptions): Promise<Message | null>;
   /** For slow commands (images, exports). No-op for prefix commands. */
   defer(ephemeral?: boolean): Promise<void>;
 }
@@ -156,8 +164,10 @@ export async function handlePrefixMessage(message: Message<true>, commands: Map<
     str: () => undefined,
     int: () => undefined,
     user: () => undefined,
-    reply: async (payload) =>
-      message.reply({ ...toPayload(payload), allowedMentions: { parse: [], repliedUser: false } }),
+    reply: async (payload, opts) => {
+      const data = { ...toPayload(payload), allowedMentions: { parse: [], repliedUser: false } };
+      return opts?.private ? replyByDm(message, data, cmd.name) : message.reply(data);
+    },
     defer: async () => {
       await message.channel.sendTyping().catch(() => undefined);
     },
@@ -185,6 +195,41 @@ export async function handlePrefixMessage(message: Message<true>, commands: Map<
   return true;
 }
 
+/** How long the bot's notes stay in the channel when a private !command is answered. */
+const DM_NOTE_MS = 8_000;
+const NO_DM_MS = 60_000;
+
+const deleteLater = (msg: Message | null | undefined, ms: number) =>
+  msg && setTimeout(() => msg.delete().catch(() => undefined), ms);
+
+/**
+ * A !prefix reply cannot be hidden like a slash one, so a private answer goes by DM: the command
+ * message is removed and a short note says where the answer went. If the member's DMs are closed,
+ * the answer is shown in the channel for a minute instead, with a hint to use the /slash command.
+ */
+async function replyByDm(message: Message<true>, data: BaseMessageOptions, command: string): Promise<Message | null> {
+  const dm = await message.author.send(data).catch(() => null);
+  await message.delete().catch(() => undefined);
+  if (dm) {
+    const note = await message.channel
+      .send({ content: `📬 ${message.author}, I sent you the answer by DM.`, allowedMentions: { parse: [] } })
+      .catch(() => null);
+    deleteLater(note, DM_NOTE_MS);
+    return dm;
+  }
+  const shown = await message.channel
+    .send({
+      ...data,
+      content: [data.content, `-# ${message.author}, your DMs are closed. Use \`/${command}\` to see this just for you.`]
+        .filter(Boolean)
+        .join('\n'),
+      allowedMentions: { parse: [] },
+    })
+    .catch(() => null);
+  deleteLater(shown, NO_DM_MS);
+  return shown;
+}
+
 // ---------------------------------------------------------------------------------------------
 // Slash commands
 // ---------------------------------------------------------------------------------------------
@@ -206,7 +251,7 @@ export async function handleSlash(interaction: ChatInputCommandInteraction, comm
     user: (n) => i.options.getMember(n) ?? undefined,
     reply: async (payload, opts) => {
       const data = toPayload(payload);
-      const flags = opts?.ephemeral ? MessageFlags.Ephemeral : undefined;
+      const flags = opts?.ephemeral || opts?.private ? MessageFlags.Ephemeral : undefined;
       if (i.deferred && !i.replied) return i.editReply(data);
       if (i.replied) return i.followUp({ ...data, flags });
       const res = await i.reply({ ...data, flags, withResponse: true });

@@ -1,9 +1,22 @@
 /**
  * Images for the casino mini-games. Everything is drawn as vectors (no emoji fonts needed),
- * so the pictures look the same on Windows and inside the Docker image.
+ * so the pictures look the same on Windows and inside the Docker image. Flush.io branding
+ * (card backs, roulette centre, coin faces) comes from assets/brand.
  */
 import { createCanvas, type SKRSContext2D } from '@napi-rs/canvas';
-import { COLORS, FONT, drawCard, drawCardBack, drawFelt, drawSuit, fitText, loadFonts, roundRect } from './cardArt.js';
+import {
+  COLORS,
+  FONT,
+  brandImage,
+  drawBrandLogo,
+  drawCard,
+  drawCardBack,
+  drawFelt,
+  drawSuit,
+  fitText,
+  loadFonts,
+  roundRect,
+} from './cardArt.js';
 
 export type Tone = 'win' | 'lose' | 'push' | 'gold' | 'info';
 
@@ -638,7 +651,7 @@ export function renderRoulette(input: RouletteImageInput): Buffer {
   ctx.arc(cx, cy, 138, 0, Math.PI * 2);
   ctx.stroke();
 
-  // Cone and turret.
+  // Cone with the Flush.io logo in the centre (gold turret if the logo file is missing).
   ctx.fillStyle = radial(ctx, cx, cy, 100, '#9a6232', '#3b220f');
   ctx.beginPath();
   ctx.arc(cx, cy, 100, 0, Math.PI * 2);
@@ -646,22 +659,39 @@ export function renderRoulette(input: RouletteImageInput): Buffer {
   ctx.strokeStyle = COLORS.gold;
   ctx.lineWidth = 2;
   ctx.stroke();
-  ctx.save();
-  ctx.strokeStyle = COLORS.gold;
-  ctx.lineWidth = 7;
-  ctx.lineCap = 'round';
-  for (let a = 0; a < 4; a++) {
-    const ang = Math.PI / 4 + (a * Math.PI) / 2;
+  if (brandImage('flush-f-white.png')) {
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,0,0,0.5)';
+    ctx.shadowBlur = 12;
+    ctx.fillStyle = radial(ctx, cx, cy, 66, '#ff3b52', COLORS.brandDeep);
     ctx.beginPath();
-    ctx.moveTo(cx, cy);
-    ctx.lineTo(cx + 62 * Math.cos(ang), cy + 62 * Math.sin(ang));
+    ctx.arc(cx, cy, 64, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = COLORS.gold;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 64, 0, Math.PI * 2);
     ctx.stroke();
+    drawBrandLogo(ctx, cx, cy, 70);
+  } else {
+    ctx.save();
+    ctx.strokeStyle = COLORS.gold;
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    for (let a = 0; a < 4; a++) {
+      const ang = Math.PI / 4 + (a * Math.PI) / 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(cx + 62 * Math.cos(ang), cy + 62 * Math.sin(ang));
+      ctx.stroke();
+    }
+    ctx.restore();
+    ctx.fillStyle = radial(ctx, cx, cy, 24, '#fff0b8', COLORS.goldDeep);
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, Math.PI * 2);
+    ctx.fill();
   }
-  ctx.restore();
-  ctx.fillStyle = radial(ctx, cx, cy, 24, '#fff0b8', COLORS.goldDeep);
-  ctx.beginPath();
-  ctx.arc(cx, cy, 22, 0, Math.PI * 2);
-  ctx.fill();
 
   // Ball in the winning pocket + pointer.
   ctx.save();
@@ -753,8 +783,26 @@ export function renderCoin(input: { side: 'heads' | 'tails'; call: string; win: 
   ctx.arc(cx, cy, R - 24, 0, Math.PI * 2);
   ctx.stroke();
 
+  // Faces: heads = the Flush.io fox mascot, tails = the Flush.io logo on brand red.
+  // Falls back to the original crown / spade designs if the files in assets/brand are missing.
+  const faceR = R - 15;
+  const fox = brandImage('fox-mascot.png');
+  const logo = brandImage('flush-f-white.png');
   const ink = '#8a5a0c';
-  if (input.side === 'heads') {
+  if (input.side === 'heads' && fox) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(fox, cx - faceR, cy - faceR, faceR * 2, faceR * 2);
+    ctx.restore();
+  } else if (input.side === 'tails' && logo) {
+    ctx.fillStyle = radial(ctx, cx, cy, faceR, '#ff3b52', COLORS.brandDeep);
+    ctx.beginPath();
+    ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+    ctx.fill();
+    drawBrandLogo(ctx, cx, cy - 4, faceR * 1.05);
+  } else if (input.side === 'heads') {
     // Crown.
     ctx.fillStyle = ink;
     ctx.beginPath();
@@ -781,7 +829,12 @@ export function renderCoin(input: { side: 'heads' | 'tails'; call: string; win: 
   } else {
     drawSuit(ctx, 'spades', cx, cy - 14, 86, ink);
   }
-  label(ctx, input.side.toUpperCase(), cx, cy + 56, 22, ink);
+  ctx.strokeStyle = 'rgba(140,90,10,0.85)';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(cx, cy, faceR, 0, Math.PI * 2);
+  ctx.stroke();
+  drawPill(ctx, input.side.toUpperCase(), cx, cy + R - 4, 17, 'gold');
 
   label(ctx, `You called ${input.call.toUpperCase()}`, cx - 70, H - 38, 20);
   drawPill(ctx, input.win ? 'YOU WIN' : 'NO LUCK', cx + 120, H - 38, 18, input.win ? 'win' : 'lose');

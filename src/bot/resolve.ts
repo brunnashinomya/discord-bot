@@ -2,18 +2,33 @@ import type { Guild, GuildBasedChannel, GuildMember, GuildTextBasedChannel, Role
 import type { MemberIdentity } from '../cards/service.js';
 
 const snowflake = /^\d{17,20}$/;
-const norm = (s: string) => s.trim().replace(/^#/, '').toLowerCase();
+/** Lower-case, no leading "#", no emoji variation selector (so "🛡️" and "🛡" match). */
+export const normName = (s: string) => s.trim().replace(/^#/, '').replace(/️/g, '').toLowerCase();
+/** "✅│verify" → "verify": only letters, digits and dashes are kept. */
+export const slugName = (s: string) =>
+  normName(s)
+    .replace(/[^\p{L}\p{N}-]+/gu, '')
+    .replace(/^-+|-+$/g, '');
 
 /** Finds a role by ID or name (case-insensitive). */
 export function resolveRole(guild: Guild, ref: string): Role | undefined {
   if (snowflake.test(ref)) return guild.roles.cache.get(ref);
-  return guild.roles.cache.find((r) => r.name.toLowerCase() === norm(ref));
+  return guild.roles.cache.find((r) => normName(r.name) === normName(ref));
 }
 
-/** Finds a channel by ID or name (case-insensitive, "#" optional). */
+/**
+ * Finds a channel by ID or name (case-insensitive, "#" optional). If no name matches exactly,
+ * falls back to the name without emoji/separators ("verify" finds "✅│verify" and vice versa),
+ * but only when exactly one channel matches that way.
+ */
 export function resolveChannel(guild: Guild, ref: string): GuildBasedChannel | undefined {
   if (snowflake.test(ref)) return guild.channels.cache.get(ref);
-  return guild.channels.cache.find((c) => c.name.toLowerCase() === norm(ref));
+  const exact = guild.channels.cache.find((c) => normName(c.name) === normName(ref));
+  if (exact) return exact;
+  const slug = slugName(ref);
+  if (!slug) return undefined;
+  const loose = guild.channels.cache.filter((c) => !c.isThread() && slugName(c.name) === slug);
+  return loose.size === 1 ? loose.first() : undefined;
 }
 
 export function resolveTextChannel(guild: Guild, ref: string): GuildTextBasedChannel | undefined {

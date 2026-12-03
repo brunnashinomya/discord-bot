@@ -8,13 +8,27 @@ const refList = z.array(ref).default([]);
 export const GameConfigSchema = z.object({
   prefix: z.string().min(1).default('!'),
   timezone: z.string().default('UTC'),
+  brand: z
+    .object({
+      name: z.string().min(1).default('our casino'),
+      /** Website where players message support (account, deposit, withdrawal). Empty = not shown. */
+      websiteUrl: z.union([z.url(), z.literal('')]).default(''),
+      /** Help Centre with guides, shown next to the website link in tickets. Empty = not shown. */
+      helpCentreUrl: z.union([z.url(), z.literal('')]).default(''),
+    })
+    .prefault({}),
   channels: z.object({
     verify: ref.default('verify'),
-    initialRules: ref.default('initial-rules'),
+    welcome: ref.default('welcome'),
+    registration: ref.default('rewards-signup'),
     cards: ref.default('cards'),
+    arcade: ref.default('arcade'),
     memes: ref.default('memes'),
     suggestions: ref.default('suggestions'),
-    casino: ref.default('casino'),
+    bugReports: ref.default('bug-reports'),
+    /** Support tickets. "" = switched off (no channel, no panel). */
+    support: z.string().default('support-ticket'),
+    teamChat: ref.default('team-chat'),
     modLog: ref.default('mod-log'),
     hallOfFame: ref.default('hall-of-fame'),
   }),
@@ -22,7 +36,19 @@ export const GameConfigSchema = z.object({
     verified: ref.default('Verified'),
     player: ref.default('Player'),
     moderator: ref.default('Moderator'),
+    team: ref.default('Team'),
+    founder: ref.default('Founder'),
+    creator: ref.default('Creator'),
+    vip: ref.default('VIP'),
+    alphaTester: ref.default('Alpha Tester'),
+    /**
+     * Role a verification bot (e.g. Security) gives on join and REMOVES once the member is verified.
+     * When it is removed, this bot gives `verified`. Empty = not used.
+     */
+    unverified: z.string().default(''),
   }),
+  /** During alpha every verified member gets roles.alphaTester. Set false at launch (then rename the role to OG). */
+  alphaTester: z.object({ autoAssign: z.boolean().default(true) }).default({ autoAssign: true }),
   announceRewardsIn: z.enum(['same', 'cards']).default('same'),
   drops: z.object({
     enabled: z.boolean().default(true),
@@ -50,6 +76,14 @@ export const GameConfigSchema = z.object({
     pointsPerMessage: z.number().min(0).default(1),
     pointsPerReactionReceived: z.number().min(0).default(0.5),
     maxReactionsCountedPerMessage: z.number().int().min(0).default(3),
+    /** Points for GIVING a reaction to another member's message (0 = off). */
+    pointsPerReactionGiven: z.number().min(0).default(0.25),
+    /** Each member earns "reaction given" points for at most N different emoji per message. */
+    maxReactionsGivenPerMessage: z.number().int().min(0).default(2),
+    /** Reactions on messages older than this earn nothing for the reactor. */
+    reactionGivenMaxAgeHours: z.number().positive().default(48),
+    /** Daily cap of "reaction given" points per member. */
+    maxReactionGivenPointsPerDay: z.number().min(0).default(2),
     pointsPerCard: z.number().positive().default(30),
     maxCardsPerDay: z.number().int().min(0).default(2),
   }),
@@ -57,8 +91,12 @@ export const GameConfigSchema = z.object({
     enabled: z.boolean().default(true),
     approveEmoji: z.string().default('♦️'),
     pointsPerApproval: z.number().min(0).default(1),
-    viralReactions: z.number().int().min(1).default(10),
-    viralPoints: z.number().min(0).default(2),
+    /**
+     * Distinct verified members (not the author, not bots, not the approval emoji) reacting to a meme.
+     * Each threshold reached pays `pointsPerViralTier` once, with or without a moderator approval.
+     */
+    viralTiers: z.array(z.number().int().min(1)).default([5, 10]),
+    pointsPerViralTier: z.number().min(0).default(1),
     pointsPerCard: z.number().positive().default(3),
     maxCardsPerDay: z.number().int().min(0).default(1),
   }),

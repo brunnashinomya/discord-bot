@@ -47,19 +47,18 @@ A backlog. Each item notes how it would fit the current code.
 
 ## Moderation and safety
 
-- **Anti-raid alert.** If more than N members join in a minute, post in `#mod-log` and optionally turn on Discord's raid protection.
+- **Anti-raid alert.** If more than N members join in a minute, post in 📋│mod-log and optionally turn on Discord's raid protection.
 - **Account age gate.** Auto-kick accounts younger than X days (configurable), or require Captcha.bot's stricter mode.
 - **18+ age gate role** if the server's theme requires it.
 - **Responsible gaming:**
-  - a visible "play money only" notice
-  - `/self-pause 7d` blocks your casino commands for a period
+  - `/self-pause 7d` blocks your arcade commands and hides giveaways for a period
   - daily limits (already in place)
-- **Ticket system** for prize claims or reports (private thread per ticket).
 - **Audit command.** `!card-history @user` lists `CardEvent` rows for disputes.
 
 ## Data and operations
 
 - **Email verification.** Send a 6-digit code by email (SMTP / Resend / SES) before giving the Player role, to confirm the address is real.
+- **Connect Discord (OAuth / Linked Roles).** When Flush.io can link accounts, Player becomes a real account link: VIP synced from the loyalty tier, rewards paid straight to the account, self-exclusion carried over to Discord.
 - **Scheduled CSV export.** Weekly to a private channel or the company's storage.
 - **Web dashboard.** Read-only leaderboard page (Express is already in the project).
 - **Metrics.** Prometheus endpoint with drops/hour, active players, cards per suit.

@@ -1,9 +1,7 @@
 import 'dotenv/config';
 import { z } from 'zod';
 
-const bool = z
-  .enum(['true', 'false', '1', '0', 'yes', 'no'])
-  .transform((v) => v === 'true' || v === '1' || v === 'yes');
+const bool = z.enum(['true', 'false', '1', '0', 'yes', 'no']).transform((v) => v === 'true' || v === '1' || v === 'yes');
 
 const EnvSchema = z
   .object({
@@ -11,7 +9,8 @@ const EnvSchema = z
     DISCORD_CLIENT_ID: z.string().min(1, 'DISCORD_CLIENT_ID is required'),
     DISCORD_GUILD_ID: z.string().min(1, 'DISCORD_GUILD_ID is required'),
     DATABASE_URL: z.string().default('file:./data/bot.db'),
-    VERIFICATION_PROVIDER: z.enum(['captchabot', 'turnstile', 'both']).default('captchabot'),
+    // external = another verification bot (Security, Double Counter…) posts its own panel and gives the role.
+    VERIFICATION_PROVIDER: z.enum(['external', 'captchabot', 'turnstile', 'both']).default('captchabot'),
     PUBLIC_URL: z
       .string()
       .optional()
@@ -21,11 +20,12 @@ const EnvSchema = z
     TURNSTILE_SECRET_KEY: z.string().optional(),
     AUTO_REGISTER_COMMANDS: bool.default(true),
     GAME_CONFIG_PATH: z.string().default('config/game.yml'),
+    SERVER_LAYOUT_PATH: z.string().default('config/server-layout.yml'),
     LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
     NODE_ENV: z.enum(['development', 'production', 'test']).default('development'),
   })
   .superRefine((env, ctx) => {
-    if (env.VERIFICATION_PROVIDER !== 'captchabot') {
+    if (turnstileEnabled(env)) {
       for (const key of ['PUBLIC_URL', 'TURNSTILE_SITE_KEY', 'TURNSTILE_SECRET_KEY'] as const) {
         if (!env[key]) {
           ctx.addIssue({
@@ -46,9 +46,7 @@ let cached: Env | undefined;
 export function env(): Env {
   if (cached) return cached;
   // Treat empty strings in .env as "not set".
-  const raw = Object.fromEntries(
-    Object.entries(process.env).filter(([, v]) => v !== undefined && v !== ''),
-  );
+  const raw = Object.fromEntries(Object.entries(process.env).filter(([, v]) => v !== undefined && v !== ''));
   const parsed = EnvSchema.safeParse(raw);
   if (!parsed.success) {
     const lines = parsed.error.issues.map((i) => `  - ${i.path.join('.')}: ${i.message}`);
@@ -58,4 +56,5 @@ export function env(): Env {
   return cached;
 }
 
-export const turnstileEnabled = (e: Env) => e.VERIFICATION_PROVIDER !== 'captchabot';
+export const turnstileEnabled = (e: Pick<Env, 'VERIFICATION_PROVIDER'>) =>
+  e.VERIFICATION_PROVIDER === 'turnstile' || e.VERIFICATION_PROVIDER === 'both';

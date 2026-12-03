@@ -14,6 +14,13 @@ export function isModerator(member: GuildMember): boolean {
   return !!role && member.roles.cache.has(role.id);
 }
 
+/** Staff = a moderator (see isModerator) or a member of the Team role. */
+export function isStaff(member: GuildMember): boolean {
+  if (isModerator(member)) return true;
+  const team = resolveRole(member.guild, game().roles.team);
+  return !!team && member.roles.cache.has(team.id);
+}
+
 let warnedNoVerifiedRole = false;
 
 /**

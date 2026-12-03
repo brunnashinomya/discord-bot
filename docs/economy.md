@@ -39,8 +39,14 @@ A **qualifying message** must:
 Points:
 
 - Qualifying message = **1 pt**.
-- Reaction **received** from another verified member = **0.5 pt** (max 3 per message).
-- Reactions you *give* don't count: they are free to farm.
+- Reaction **received** from another verified member = **0.5 pt** (max 3 per message, messages up to 7 days old).
+- Reaction **given** to another verified member's message = **0.25 pt** per reaction:
+  - everyone can earn it, on any post: there is no limit on how many members are paid for reacting to the same post;
+  - each member is paid for their first **2 reactions per post** (two different emoji; removing and re-adding the same emoji pays once);
+  - only on messages **under 48 hours old**, in the ♥ channels, never on your own messages;
+  - at most **2 pts per day** (8 paid reactions), about 7% of one ♥ card. This daily cap is what keeps it from being farmed.
+
+  It gives quiet members a way to take part while the server is small. Turn it down or off with `pointsPerReactionGiven` (0 = off).
 
 **`pointsPerCard: 30`, `maxCardsPerDay: 2`**
 
@@ -60,22 +66,30 @@ days to finish the ♥ suit ≈ 13 × T ÷ (points per day)
 
 ## ♦ Diamonds: memes
 
-- A moderator reacts **♦️** on a meme in `#memes` → **1 pt** to the author, once per message no matter how many mods react.
-- If the meme already has **≥ 10 reactions** from distinct members when approved → **2 pts** (viral bonus).
+Two independent ways to earn ♦ points on a meme in `#memes`:
+
+- **Approval:** a moderator reacts **♦️** → **1 pt** to the author, once per message no matter how many mods react.
+- **Viral tiers (`viralTiers: [5, 10]`):** when **5** distinct members have reacted → **+1 pt**; at **10** → **+1 pt** more. Each tier pays once.
+
+They don't depend on each other, and the order doesn't matter: a meme posted while the team is offline can go viral first and be approved later (or never). A meme with an approval and 10+ reactors earns **1 + 1 + 1 = 3 pts = a whole ♦ card**.
+
+**Distinct members** means different people: one person with five emoji counts once. Only **verified** members count, never the author or bots. A moderator's ♦️ approval is not counted as a like (a regular member who reacts ♦️ is). Reactions count for 7 days after the meme is posted. When a tier pays but no card is unlocked yet, the bot reacts 🔥 on the meme. In every suit, ⏳ means a card was earned but a daily/weekly limit holds it until tomorrow (next week for ♣). When a moderator approves a meme and no card is unlocked yet, the bot adds its own ♦️ to confirm the points were counted. Both emoji are explained in `!cards-rules`.
+
 - **`pointsPerCard: 3`, `maxCardsPerDay: 1`**
 
-So about **3 approved memes = 1 diamond**, and the full ♦ suit ≈ 39 approved memes (≈ 2–3 months at 3–4 good memes a week). Reactions needed: 3 mod approvals per card, or 2 if one of them went viral.
+So about **3 approved memes = 1 diamond**, or one approved meme that really goes viral. The full ♦ suit ≈ 13 viral memes or ≈ 39 plain approvals (≈ 2–3 months at 3–4 good memes a week).
 
-Want it faster? Set `pointsPerCard: 2`. Want mods to approve less often? Raise `viralReactions`.
+Want it faster? Set `pointsPerCard: 2`. As the server grows, raise the tiers (e.g. `[10, 25]`) so "viral" keeps meaning something.
 
 ## ♣ Clubs: suggestions and bug reports
 
-- A moderator reacts **♣️** in `#suggestions` → **a ♣ card right away**.
-- `maxCardsPerWeek: 3`: approvals beyond that are held (⏳) and paid the next week.
+- A moderator reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → **a ♣ card right away**. A bug found is worth as much as a good idea.
+- Each post pays once. Reacting on a reply inside a post also works, e.g. a member who added the steps to reproduce a bug.
+- `maxCardsPerWeek: 3` (suggestions and bug reports together): approvals beyond that are held (⏳) and paid the next week.
 
 The full ♣ suit takes ≥ 5 weeks for a very helpful member, which encourages quality over quantity.
 
-## ♠ Spades: casino mini-games
+## ♠ Spades: arcade mini-games
 
 - **`playsPerDay: 5`** (all games together), **`pointsPerCard: 4`**, **`maxCardsPerDay: 1`**
 
@@ -92,14 +106,14 @@ Expected points per play are about the same in every game, so no game is "the be
 
 ≈ 0.5 × 5 plays = **2.5 pts/day** → 1 spade every **~1.6 days** → full ♠ suit in **~3 weeks** of daily play.
 
-**Play money only.** Nothing can be bought, sold or cashed out. That keeps the server within Discord's rules and outside gambling laws. Don't add paid chips.
+**"Play money" only.** Nothing can be bought, sold or cashed out. That keeps the server within Discord's rules: real-money play happens only on Flush.io. Don't add paid chips. Rewards for winners (giveaways, events) are credited outside Discord, to the Flush.io account of the registered email.
 
 ## Summary at default settings
 
 | Suit | Source | Rewards needed | Typical time to full suit |
 |---|---|---|---|
 | ♥ | Chat | 13 × 30 pts | 2 weeks (active member) |
-| ♦ | Memes | 13 × 3 approvals | 2–3 months |
+| ♦ | Memes | 13 × 3 pts (approval + viral tiers) | 2–3 months |
 | ♣ | Suggestions | 13 approvals | ≥ 5 weeks |
 | ♠ | Casino | 13 × 4 pts | ~3 weeks |
 | any | Drops | luck and speed | — |

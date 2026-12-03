@@ -6,7 +6,8 @@ export type CardSource = (typeof CARD_SOURCES)[number];
 export type DropStatus = 'OPEN' | 'CLAIMED' | 'EXPIRED';
 export type DropSpawner = 'AUTO' | 'MOD';
 
-export type RewardKind = 'MEME' | 'SUGGESTION';
+/** MEME_VIRAL_<n> = the n-th viral tier of a meme (see diamonds.viralTiers). */
+export type RewardKind = 'MEME' | `MEME_VIRAL_${number}` | 'SUGGESTION';
 
 export const SOURCE_LABEL: Record<CardSource, string> = {
   DROP: 'card drop',
@@ -21,6 +22,7 @@ export const SOURCE_LABEL: Record<CardSource, string> = {
 export type InteractionKind =
   | 'qualifyingMessages'
   | 'reactionsReceived'
+  | 'reactionsGiven'
   | 'dropsClaimed'
   | 'memesApproved'
   | 'suggestionsApproved'

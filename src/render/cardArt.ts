@@ -1,10 +1,10 @@
 /**
- * Card art drawn entirely in code (no image assets, no licensing issues).
- * Suits are vector shapes so they render the same on every OS, even without emoji fonts.
+ * Card art drawn in code. Suits are vector shapes so they render the same on every OS, even without
+ * emoji fonts. The only image files are the Flush.io brand assets in assets/brand (logo and fox mascot).
  */
-import { existsSync, readdirSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { GlobalFonts, type SKRSContext2D } from '@napi-rs/canvas';
+import { GlobalFonts, Image, type SKRSContext2D } from '@napi-rs/canvas';
 import { card, isRed, type Suit } from '../cards/deck.js';
 
 let fontsLoaded = false;
@@ -16,6 +16,35 @@ export function loadFonts(dir = join(process.cwd(), 'assets', 'fonts')): void {
   for (const f of readdirSync(dir)) {
     if (/\.(ttf|otf)$/i.test(f)) GlobalFonts.registerFromPath(join(dir, f));
   }
+}
+
+const brandCache = new Map<string, Image | null>();
+/**
+ * Loads an image from assets/brand once (cached). Returns null if the file is missing,
+ * so the images fall back to the plain vector design instead of crashing.
+ */
+export function brandImage(file: 'flush-f-white.png' | 'fox-mascot.png'): Image | null {
+  if (!brandCache.has(file)) {
+    const path = join(process.cwd(), 'assets', 'brand', file);
+    let img: Image | null;
+    try {
+      img = new Image();
+      img.src = readFileSync(path);
+    } catch {
+      img = null;
+    }
+    brandCache.set(file, img && img.width > 0 ? img : null);
+  }
+  return brandCache.get(file) ?? null;
+}
+
+/** Draws the white Flush "F" centred on (cx, cy), `height` tall. Returns false if the logo is missing. */
+export function drawBrandLogo(ctx: SKRSContext2D, cx: number, cy: number, height: number): boolean {
+  const logo = brandImage('flush-f-white.png');
+  if (!logo) return false;
+  const w = (logo.width / logo.height) * height;
+  ctx.drawImage(logo, cx - w / 2, cy - height / 2, w, height);
+  return true;
 }
 
 export const FONT = '"Inter", "Segoe UI", "Helvetica Neue", "DejaVu Sans", Arial, sans-serif';
@@ -32,6 +61,9 @@ export const COLORS = {
   black: '#17181c',
   cardFace: '#fffdf8',
   cardFace2: '#f1ece1',
+  /** Flush.io brand red (from the logo) and a darker shade for gradients. */
+  brand: '#ec001f',
+  brandDeep: '#8a0012',
 };
 
 export function roundRect(ctx: SKRSContext2D, x: number, y: number, w: number, h: number, r: number): void {
@@ -207,7 +239,7 @@ export function drawCard(ctx: SKRSContext2D, cardId: number, x: number, y: numbe
   ctx.restore();
 }
 
-/** Face-down card: burgundy back with a gold lattice and a spade medallion. */
+/** Face-down card: Flush.io red back with a white lattice and the Flush "F" in the middle. */
 export function drawCardBack(ctx: SKRSContext2D, x: number, y: number, w: number, h: number): void {
   const radius = w * 0.1;
   ctx.save();
@@ -215,8 +247,8 @@ export function drawCardBack(ctx: SKRSContext2D, x: number, y: number, w: number
   ctx.shadowBlur = w * 0.12;
   ctx.shadowOffsetY = w * 0.05;
   const grad = ctx.createLinearGradient(x, y, x + w, y + h);
-  grad.addColorStop(0, '#8c1a2c');
-  grad.addColorStop(1, '#4a0a16');
+  grad.addColorStop(0, COLORS.brand);
+  grad.addColorStop(1, COLORS.brandDeep);
   ctx.fillStyle = grad;
   roundRect(ctx, x, y, w, h, radius);
   ctx.fill();
@@ -233,8 +265,8 @@ export function drawCardBack(ctx: SKRSContext2D, x: number, y: number, w: number
   ctx.save();
   roundRect(ctx, ix, iy, iw, ih, radius * 0.6);
   ctx.clip();
-  ctx.globalAlpha = 0.3;
-  ctx.strokeStyle = COLORS.gold;
+  ctx.globalAlpha = 0.18;
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = Math.max(1, w * 0.012);
   const step = w * 0.13;
   for (let i = -ih; i < iw + ih; i += step) {
@@ -247,19 +279,19 @@ export function drawCardBack(ctx: SKRSContext2D, x: number, y: number, w: number
   }
   ctx.restore();
 
-  ctx.strokeStyle = COLORS.gold;
+  ctx.strokeStyle = '#ffffff';
   ctx.lineWidth = Math.max(1.5, w * 0.02);
   roundRect(ctx, ix, iy, iw, ih, radius * 0.6);
   ctx.stroke();
 
   const cx = x + w / 2;
   const cy = y + h / 2;
-  ctx.fillStyle = '#4a0a16';
+  ctx.fillStyle = COLORS.brand;
   ctx.beginPath();
-  ctx.arc(cx, cy, w * 0.21, 0, Math.PI * 2);
+  ctx.arc(cx, cy, w * 0.27, 0, Math.PI * 2);
   ctx.fill();
   ctx.stroke();
-  drawSuit(ctx, 'spades', cx, cy, w * 0.22, COLORS.gold);
+  if (!drawBrandLogo(ctx, cx, cy, w * 0.3)) drawSuit(ctx, 'spades', cx, cy, w * 0.22, '#ffffff');
   ctx.restore();
 }
 

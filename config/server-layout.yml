@@ -1,0 +1,111 @@
+# ---------------------------------------------------------------------------
+# Server structure built by /setup-server: categories, channels and who can see them.
+# Reference: docs/server-setup.md
+#
+# Each channel has EITHER
+#   name: "👋│welcome"   a channel the bot does not use, OR
+#   key:  registration   a channel the bot uses: its name comes from game.yml → channels.<key>
+#
+# type:   text (default) | announcement | forum | voice | stage
+#         announcement, forum and stage need Discord "Community" turned on (see docs).
+# access: who can see / write (set on a category = default for its channels)
+#   public    every Verified member can read and write (default)
+#   readonly  everyone reads; only Team and Moderators write
+#   verify    only members who are NOT verified yet
+#   support   everyone reads and presses the ticket button; tickets are private threads
+#   vip       VIP + Team + Founder
+#   creators  Creator + Team + Founder
+#   team      Team + Founder
+#   mods      Moderator + Founder
+# topic:  channel description (for forums: the posting guidelines)
+# tags:   forum tags (max 20 characters each). Only the team can apply them.
+# formerly: old names of a category. When you rename a category here,
+#           add its old name so /setup-server renames the existing one instead of making a new one.
+#
+# Running /setup-server again creates what is missing and re-applies permissions.
+# If you rename a channel in Discord, rename it here too (or the next run creates it again).
+# ---------------------------------------------------------------------------
+
+categories:
+  # No category: sits at the top, only visible before verification.
+  - channels:
+      - key: verify
+        access: verify
+        topic: "Prove you are human to unlock the server"
+
+  - name: "📌 START HERE"
+    access: readonly
+    channels:
+      - key: welcome
+        topic: "Who we are, official links and how to get started"
+      - name: "📜│rules"
+        topic: "Read before chatting. Breaking the rules may get you banned."
+      - name: "📢│announcements"
+        type: announcement
+        topic: "News, promotions and maintenance"
+      - key: registration
+        topic: "Register the email of your Flush.io account to receive rewards"
+      - name: "🛟│responsible-gaming"
+        topic: "Limits, self-exclusion and where to get help"
+
+  - name: "💬 COMMUNITY"
+    channels:
+      - name: "💬│general"
+        topic: "Chat with the community. Cards drop here: first to react wins!"
+      - name: "🏆│big-wins"
+        topic: "Share your best wins (screenshots welcome)"
+      - key: memes
+        topic: "Memes only. Moderator ♦ = diamonds for your card collection"
+      - name: "🎉│giveaways-and-events"
+        topic: "Giveaways, tournaments and community events"
+      - name: "🔊│lounge"
+        type: voice
+
+  - name: "♠️ THE TABLE"
+    formerly: ["PLAYGROUND", "🃏 THE TABLE"]   # old names: /setup-server renames the existing category. Safe to delete after one run
+    channels:
+      - key: cards
+        topic: "Every card earned shows up here. !cards, !profile, !cards-table. Rules are pinned 📌"
+      - key: arcade
+        topic: 'Mini-games with "play money" only: no real value. !plays to see your plays left'
+      - key: hallOfFame
+        access: readonly
+        topic: "Winners of each card season"
+
+  - name: "🧪 FEEDBACK & SUPPORT"
+    channels:
+      - key: bugReports
+        type: forum
+        topic: "One bug per post. Search first! Tell us: what happened, steps to reproduce, device/browser, screenshot. Approved reports earn ♣ cards."
+        tags: ["Open", "Confirmed", "Fixed", "Won't fix"]
+      - key: suggestions
+        type: forum
+        topic: "One idea per post. Search first and 👍 the ideas you like. Approved suggestions earn ♣ cards."
+        tags: ["Under review", "Planned", "Done", "Declined"]
+      # Support tickets are switched off: members use the messenger in the Help Centre instead.
+      # To bring them back: set channels.support in game.yml to "🎫│support-ticket", uncomment these
+      # 3 lines and run /setup-server (the code is still in the bot).
+      # - key: support
+      #   access: support
+      #   topic: "Open a private ticket with the team"
+
+  - name: "💎 VIP"
+    access: vip
+    channels:
+      - name: "💎│vip-lounge"
+        topic: "For our VIP players"
+
+  - name: "🎥 CREATORS"
+    access: creators
+    channels:
+      - name: "🎥│creator-hub"
+        topic: "Creators and the Flush.io team: campaigns, assets and ideas"
+
+  - name: "🔒 STAFF"
+    access: team
+    channels:
+      - key: teamChat
+        topic: "Team chat"
+      - key: modLog
+        access: mods
+        topic: "Bot log: verifications, registrations, approvals"

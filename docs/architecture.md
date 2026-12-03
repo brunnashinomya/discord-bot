@@ -18,39 +18,48 @@ src/
     commands.ts            ONE command definition → !prefix parser + /slash builder; buttons/modals router
     permissions.ts         isAdmin / isModerator / isVerified
     resolve.ts             find roles/channels/members by name, ID or mention
-    modlog.ts              #mod-log helper
+    modlog.ts              mod-log channel helper
   commands/                every command (cards, leaderboards, player, moderation, games, info) + index
   cards/
     deck.ts                52-card model, numbering, parsing "Q♥"/"34"/"qh"
     service.ts             grantCard() (single source of truth), currentSeason(), recordInteraction()
     drops.ts               auto/mod drops, atomic claim, expiry, resume after restart
-    announce.ts            reward announcement embeds
+    announce.ts            reward announcement embeds (all in #cards by default)
+    rulesPanel.ts          card rules pinned in #cards, kept in sync with !cards-rules
   poker/evaluator.ts       5-card scoring + best distinct hands from any collection
   economy/
     ledger.ts              applyPoints() (pure math) + awardPoints() (DB + grant)
-    hearts.ts              ♥ chat-activity rules
-    approvals.ts           ♦ meme / ♣ suggestion moderator approvals
+    hearts.ts              ♥ chat-activity rules (messages, reactions received and given)
+    approvals.ts           ♦ meme / ♣ suggestion + bug report moderator approvals (forum posts too)
+    memeViral.ts           ♦ viral meme tiers (distinct members reacting, no approval needed)
     stats.ts               /economy-stats numbers
     rulesText.ts           !cards-rules template, placeholders, overrides
   games/
     logic.ts               pure game rules (roulette, rps, coinflip, slots, high card, blackjack)
     service.ts             daily play limits, ♠ rewards
   seasons/service.ts       season + all-time leaderboards, reset, hall of fame, profile
-  members/registration.ts  email validation, Player role, register panel + modal
+  members/
+    registration.ts        email validation, Player role, rewards sign-up panel + modal
+    alphaTester.ts         Alpha Tester role given automatically on verification (OG badge after launch)
+  support/tickets.ts       ticket panel, private ticket threads, close button
   export/csv.ts            safe CSV builder, players export
   verification/
     onVerified.ts          "Verified role added" → welcome DM + mod-log (all providers)
-    panel.ts               #verify panel, one-time link creation
+    panel.ts               verify panel, one-time link creation
     turnstile/server.ts    Express page + Cloudflare siteverify
-  setup/serverSetup.ts     /setup-server
+  setup/
+    layout.ts              server-layout.yml schema + permission overwrites per access level (pure)
+    serverSetup.ts         /setup-server: roles, categories, channels, forums, lock, panels
+    postedTexts.ts         /post-text: team texts from config/texts posted and edited in place
   render/
     cardArt.ts             vector card faces, suits, felt background
     collectionImage.ts     the !cards image
     singleCard.ts          drop / reward images
   util/                    logger, time zones, crypto RNG, emoji matching
 prisma/schema.prisma       data model (see database.md)
-config/game.yml            tunables;  config/cards-rules.md  rules template
-tests/                     vitest: evaluator vs brute force, DB flows, economy, games odds, CSV, Turnstile page
+config/game.yml            tunables, channel and role names;  config/cards-rules.md  rules template
+config/server-layout.yml   server structure for /setup-server
+tests/                     vitest: evaluator vs brute force, DB flows, economy, games odds, CSV, Turnstile page, server layout + permissions
 ```
 
 ## Key flows
@@ -58,13 +67,13 @@ tests/                     vitest: evaluator vs brute force, DB flows, economy, 
 ### Verification → unlock
 
 ```
-member joins ──► sees only #verify (Discord permissions: @everyone has no View Channels)
+member joins ──► sees only ✅│verify (Discord permissions: @everyone has no View Channels)
    │
    ├─ Captcha.bot ─────────────────────────────┐
    └─ our button → one-time link → Turnstile ──┤──► "Verified" role added
                                                ▼
                          guildMemberUpdate → onMemberUpdate() → handleMemberVerified()
-                         (welcome DM, Member.verifiedAt, #mod-log)
+                         (welcome DM, Member.verifiedAt, 📋│mod-log)
                          Discord shows all channels (Verified has View Channels)
 ```
 

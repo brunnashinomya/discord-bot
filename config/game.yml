@@ -7,30 +7,60 @@
 prefix: "!"
 
 # Day/week boundaries for daily and weekly caps (IANA time zone).
-timezone: "America/Sao_Paulo"
+timezone: "UTC"
 
+brand:
+  name: "Flush.io"
+  # Account, deposit and withdrawal questions go to the website messenger, not Discord tickets.
+  # Both links are shown in the support-ticket panel and in every ticket ("" = not shown).
+  # Tickets are switched off for now (see server-layout.yml): members use the Help Centre messenger.
+  websiteUrl: "https://alpha.flush.io"
+  helpCentreUrl: "https://help.flush.io/"
+
+# Channels the bot uses. The full server structure (all categories and channels)
+# is in config/server-layout.yml.
 channels:
-  verify: verify
-  initialRules: initial-rules
-  cards: cards              # !cards only works here (mods can use it anywhere)
-  memes: memes              # ♦ diamonds
-  suggestions: suggestions  # ♣ clubs
-  casino: casino            # ♠ spades mini-games
-  modLog: mod-log
-  hallOfFame: hall-of-fame
+  verify: "✅│verify"                  # captcha panel, only visible before verification
+  welcome: "👋│welcome"
+  registration: "🎁│rewards-signup"    # "Register my email" panel → Player role
+  cards: "🃏│cards"                    # !cards only works here (mods can use it anywhere)
+  arcade: "🎰│arcade"                  # ♠ spades mini-games ("play money")
+  memes: "😂│memes"                    # ♦ diamonds
+  suggestions: "💡│suggestions"        # ♣ clubs (forum)
+  bugReports: "🐞│bug-reports"         # ♣ clubs (forum)
+  support: ""                          # tickets switched off. To bring them back: "🎫│support-ticket" (see server-layout.yml)
+  teamChat: "🔒│team-chat"             # staff chat (new tickets were announced here)
+  modLog: "📋│mod-log"
+  hallOfFame: "🥇│hall-of-fame"
 
 roles:
-  verified: Verified
-  player: Player
+  verified: Verified          # passed the captcha
+  player: Player              # registered their email (rewards), unlocks no channel
   moderator: Moderator
+  team: Team                  # every employee: the "official" badge
+  founder: Founder
+  creator: Creator
+  vip: VIP
+  alphaTester: Alpha Tester   # given to every verified member during alpha (see alphaTester below)
+  # Set by the verification bot (Security) on join and removed after the captcha.
+  # When it is removed, this bot gives Verified (and logs it in mod-log). "" = not used.
+  unverified: Unverified
+
+# Alpha Tester: during alpha, every member gets roles.alphaTester when they pass verification
+# (members verified earlier get it when the bot starts). AT LAUNCH:
+#   1. set autoAssign to false, so new members stop getting it;
+#   2. rename the role to "OG" in Discord AND in roles.alphaTester above (same name in both).
+# Early members keep it as proof they were here from the beginning.
+alphaTester:
+  autoAssign: true
 
 # Where card rewards are announced: "same" = channel where it happened, "cards" = the #cards channel.
-announceRewardsIn: same
+announceRewardsIn: cards
 
 drops:
   enabled: true
   # Channels where cards drop automatically. Empty list = no automatic drops.
-  channels: [general]
+  channels: ["💬│general"]
   minMessagesBetweenDrops: 25
   cooldownMinutes: 20
   chancePerMessage: 0.15
@@ -46,9 +76,10 @@ leaderboard:
 # ♥ Hearts: chat activity
 hearts:
   enabled: true
-  # Empty = every channel except excludedChannels.
-  channels: []
-  excludedChannels: [verify, initial-rules, mod-log, casino, hall-of-fame]
+  # Only these channels (and threads/forum posts inside them) earn ♥. Staff, VIP and
+  # creator channels are left out on purpose. Empty = every channel except excludedChannels.
+  channels: ["💬│general", "🏆│big-wins", "😂│memes", "🎉│giveaways-and-events", "🃏│cards", "💡│suggestions", "🐞│bug-reports"]
+  excludedChannels: []
   minChars: 20
   minWords: 4
   cooldownSeconds: 45
@@ -56,16 +87,26 @@ hearts:
   pointsPerMessage: 1
   pointsPerReactionReceived: 0.5
   maxReactionsCountedPerMessage: 3
+  # Reacting to OTHER members' posts also pays a little (0 = off). Every member earns it for
+  # their first maxReactionsGivenPerMessage reactions (different emoji) on each post, only on
+  # posts younger than reactionGivenMaxAgeHours, up to maxReactionGivenPointsPerDay a day.
+  pointsPerReactionGiven: 0.25
+  maxReactionsGivenPerMessage: 2
+  reactionGivenMaxAgeHours: 48
+  maxReactionGivenPointsPerDay: 2
   pointsPerCard: 30
   maxCardsPerDay: 2
 
-# ♦ Diamonds: memes approved by a moderator
+# ♦ Diamonds: memes (moderator approval + viral reactions)
 diamonds:
   enabled: true
   approveEmoji: "♦️"
   pointsPerApproval: 1
-  viralReactions: 10        # distinct member reactions at approval time to count double
-  viralPoints: 2
+  # Viral bonus: each tier of distinct verified members reacting pays pointsPerViralTier once,
+  # with or without a moderator approval (a meme can go viral first and be approved later).
+  # Approval 1 + 5 reactors 1 + 10 reactors 1 = 3 pts = 1 ♦ card.
+  viralTiers: [5, 10]
+  pointsPerViralTier: 1
   pointsPerCard: 3
   maxCardsPerDay: 1
 

@@ -4,15 +4,28 @@
 
 Every provider ends the same way: **something gives the `Verified` role**. The bot watches for that role being added (`guildMemberUpdate`), so the rest (welcome DM, mod-log entry) is identical for all providers.
 
+Some bots (e.g. **Security**) work the other way round: they give an **Unverified** role on join and **remove** it after the captcha. Set `roles.unverified` in `game.yml` to that role's name: when it is removed, our bot gives `Verified` itself, which then triggers the welcome DM and the mod-log entry.
+
 Choose with `VERIFICATION_PROVIDER` in `.env`:
 
 | Value | What happens | Needs |
 |---|---|---|
+| `external` | Another verification bot (Security, Double Counter…) posts its own panel and either gives `Verified` or removes `Unverified`. Our bot posts no panel | That bot invited and configured |
 | `captchabot` (default) | Captcha.bot shows a link, the user solves a web captcha, Captcha.bot gives `Verified` | Captcha.bot invited and configured |
 | `turnstile` | Our **Verify** button gives the user a private one-time link to our page with Cloudflare Turnstile; the bot gives `Verified` | `PUBLIC_URL`, Turnstile keys, port 3000 reachable |
 | `both` | Both options are shown in `#verify`; whichever completes first wins | Both of the above |
 
 After changing the provider, run `/setup-server lock:no` to refresh the `#verify` panel.
+
+## Option: Security bot (what the Flush.io server uses)
+
+`VERIFICATION_PROVIDER=external` and `roles.unverified: Unverified` in `game.yml`.
+
+1. Security gives **Unverified** on join. That role is denied every channel except Security's own **✅│verify**, where its **Verify** button is.
+2. The member presses **Verify** and opens the personal link. Security removes **Unverified** (and gives **Verified** if you set it as its verified role).
+3. Our bot sees **Unverified** removed and gives **Verified** if Security did not. Then it sends the welcome DM and posts "✅ … passed human verification" in 📋│mod-log.
+4. Keep the **Flush.io bot role above Verified** (it gives the role) and **Security's role above Unverified**.
+5. Have only **one** ✅│verify channel (Security's). If an old one exists, delete it: two channels with the same name confuse `/setup-server`.
 
 ## Option A: Captcha.bot (free, nothing to host)
 

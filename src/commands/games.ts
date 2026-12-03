@@ -34,7 +34,7 @@ import {
   type RouletteBet,
   type RpsChoice,
 } from '../games/logic.js';
-import { assertCasinoChannel, consumePlay, playsLeft, refundPlay, rewardLine, rewardSpades } from '../games/service.js';
+import { assertArcadeChannel, consumePlay, playsLeft, refundPlay, rewardLine, rewardSpades } from '../games/service.js';
 import { renderBlackjack, renderCoin, renderHighCard, renderRoulette, renderSlots, type Tone } from '../render/gameImages.js';
 import { logger } from '../util/logger.js';
 
@@ -77,7 +77,7 @@ export const rouletteCommand: Command = {
   category: 'casino',
   options: [{ name: 'bet', description: 'red, black, odd, even, low (1-18), high (19-36) or a number 0–36', type: 'string', required: true }],
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     const bet = parseRouletteBet(ctx.str('bet') ?? '');
     if (bet === null) throw new UserError('Bet on `red`, `black`, `odd`, `even`, `low`, `high` or a number `0`–`36`.');
     const left = await consumePlay(ctx.member);
@@ -109,7 +109,7 @@ export const rpsCommand: Command = {
   category: 'casino',
   options: [{ name: 'choice', description: 'rock, paper or scissors', type: 'string', required: true, choices: RPS }],
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     const choice = ctx.str('choice') as RpsChoice;
     const left = await consumePlay(ctx.member);
     const r = playRps(choice);
@@ -145,7 +145,7 @@ export const coinflipCommand: Command = {
   category: 'casino',
   options: [{ name: 'side', description: 'heads or tails', type: 'string', required: true, choices: COIN }],
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     const call = ctx.str('side') as CoinSide;
     const left = await consumePlay(ctx.member);
     const r = playCoinflip(call);
@@ -173,7 +173,7 @@ export const slotsCommand: Command = {
   description: 'Spin the slot machine: pair 1 pt, triple 2 pts, ♠️♠️♠️ jackpot',
   category: 'casino',
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     const left = await consumePlay(ctx.member);
     const r = playSlots();
     const res = r.reward.points > 0 || r.reward.instant ? await rewardSpades(ctx.member, r.reward, ctx.channel) : null;
@@ -203,11 +203,11 @@ export const highcardCommand: Command = {
   category: 'casino',
   options: [{ name: 'opponent', description: 'Challenge a member (both use a play)', type: 'user' }],
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     const opponent = ctx.user('opponent');
     if (opponent && opponent.id !== ctx.member.id) {
       if (opponent.user.bot) throw new UserError('Challenge a human! 🤖');
-      if ((await playsLeft(ctx.member.id)) < 1) throw new UserError('You have no casino plays left today.');
+      if ((await playsLeft(ctx.member.id)) < 1) throw new UserError('You have no arcade plays left today.');
       const expires = Date.now() + 60_000;
       const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId(`hc:accept:${ctx.member.id}:${opponent.id}:${expires}`).setLabel('Accept duel').setEmoji('⚔️').setStyle(ButtonStyle.Success),
@@ -344,7 +344,7 @@ export const blackjackCommand: Command = {
   description: 'Play blackjack against the dealer (Hit / Stand buttons)',
   category: 'casino',
   async run(ctx) {
-    assertCasinoChannel(ctx.channel);
+    assertArcadeChannel(ctx.channel);
     if (bjSessions.has(ctx.member.id)) throw new UserError('Finish your current blackjack hand first.');
     const left = await consumePlay(ctx.member);
     const session: BjSession = {
@@ -374,15 +374,15 @@ export const blackjackCommand: Command = {
 
 export const playsCommand: Command = {
   name: 'plays',
-  aliases: ['casino'],
-  description: 'Your casino plays left today and ♠ points',
+  aliases: ['arcade', 'casino'],
+  description: 'Your arcade plays left today and ♠ points',
   category: 'casino',
   async run(ctx) {
     const [left, bal] = await Promise.all([playsLeft(ctx.member.id), balances(ctx.member.id)]);
     const s = game().spades;
     await ctx.reply(
       `🎲 **${left}/${s.playsPerDay}** plays left today · ♠ **${bal.spades ?? 0}/${s.pointsPerCard}** points to your next spade (max ${s.maxCardsPerDay}/day).`,
-      { ephemeral: true },
+      { private: true },
     );
   },
 };

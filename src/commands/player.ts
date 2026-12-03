@@ -1,12 +1,12 @@
 import { UserError, type Command } from '../bot/commands.js';
 import { resolveTextChannel } from '../bot/resolve.js';
 import { game } from '../config/game.js';
-import { emailModal, maskEmail, registerEmail, unregister, CONSENT_TEXT } from '../members/registration.js';
+import { emailModal, maskEmail, registerEmail, unregister, consentText } from '../members/registration.js';
 
 export const registerCommand: Command = {
   name: 'register',
-  description: 'Register your email to get the Player role (optional)',
-  usage: '/register  (or the button in #initial-rules)',
+  description: 'Register the email of your casino account to receive rewards (Player role)',
+  usage: '/register  (or the button in the rewards sign-up channel)',
   category: 'player',
   options: [{ name: 'email', description: 'Your email address', type: 'string' }],
   async run(ctx) {
@@ -18,23 +18,29 @@ export const registerCommand: Command = {
         return;
       }
       const email = await registerEmail(ctx.member, raw);
-      await ctx.reply(`✅ You are registered as a **Player** with \`${maskEmail(email)}\`.\n-# ${CONSENT_TEXT}`, { ephemeral: true });
+      await ctx.reply(`✅ You are registered as a **Player** with \`${maskEmail(email)}\`.\n-# ${consentText()}`, {
+        ephemeral: true,
+      });
       return;
     }
 
     // Prefix: delete the message immediately so the email does not stay in the channel.
     await ctx.message?.delete().catch(() => undefined);
     if (!raw) {
-      const rules = resolveTextChannel(ctx.guild, game().channels.initialRules);
-      await ctx.channel.send(`${ctx.member}, use the **Register as Player** button in ${rules ?? '#initial-rules'} or \`/register\`.`);
+      const rules = resolveTextChannel(ctx.guild, game().channels.registration);
+      await ctx.channel.send(
+        `${ctx.member}, use the **Register my email** button in ${rules ?? '#rewards-signup'} or \`/register\`.`,
+      );
       return;
     }
     try {
       const email = await registerEmail(ctx.member, raw);
       await ctx.member
-        .send(`✅ You are registered as a **Player** in **${ctx.guild.name}** with \`${maskEmail(email)}\`.\n${CONSENT_TEXT}`)
+        .send(`✅ You are registered as a **Player** in **${ctx.guild.name}** with \`${maskEmail(email)}\`.\n${consentText()}`)
         .catch(() => undefined);
-      const note = await ctx.channel.send(`✅ ${ctx.member} is now a **Player**! (your message was deleted to keep your email private)`);
+      const note = await ctx.channel.send(
+        `✅ ${ctx.member} is now a **Player**! (your message was deleted to keep your email private)`,
+      );
       setTimeout(() => note.delete().catch(() => undefined), 15_000);
     } catch (err) {
       const text = err instanceof UserError ? err.message : 'Registration failed.';

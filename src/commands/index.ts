@@ -1,5 +1,6 @@
 import type { Command } from '../bot/commands.js';
 import { registerComponentHandlers as registerRegistration } from '../members/registration.js';
+import { registerTicketHandlers } from '../support/tickets.js';
 import { registerVerifyHandlers } from '../verification/panel.js';
 import { cardListCommand, cardsCommand } from './cards.js';
 import {
@@ -24,6 +25,7 @@ import {
   registerModerationComponents,
   resetCardsCommand,
   setupServerCommand,
+  postTextCommand,
 } from './moderation.js';
 import { registerCommand, unregisterCommand } from './player.js';
 
@@ -52,6 +54,7 @@ export const ALL_COMMANDS: Command[] = [
   cardsRulesEditCommand,
   cardsRulesResetCommand,
   setupServerCommand,
+  postTextCommand,
 ];
 ALL_COMMANDS.push(makeHelpCommand(() => ALL_COMMANDS));
 
@@ -72,4 +75,5 @@ export function registerAllComponentHandlers(): void {
   registerVerifyHandlers();
   registerModerationComponents();
   registerGameComponents();
+  registerTicketHandlers();
 }

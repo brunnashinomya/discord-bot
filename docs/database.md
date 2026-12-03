@@ -89,7 +89,7 @@ Schedule it daily (cron / Task Scheduler) and keep copies off the machine.
 
 ## Privacy checklist (LGPD / GDPR)
 
-- Registration is **optional** and the panel states what the email is used for (consent time is stored).
+- Registration is **optional** and the panel states what the email is used for: crediting rewards to the Flush.io account with that email and contacting the member about them (consent time is stored).
 - `/unregister` deletes the email at any time.
 - Emails are never shown in public; confirmations show a masked form (`b****@mail.com`).
 - Only moderators can export the CSV. Exports are logged in `#mod-log`, and the CSV is sent privately.

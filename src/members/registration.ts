@@ -33,9 +33,15 @@ export function maskEmail(email: string): string {
   return `${user.slice(0, 1)}${'*'.repeat(Math.max(3, user.length - 1))}@${domain}`;
 }
 
-export const CONSENT_TEXT =
-  'By registering, you agree that the server moderators can see your email and use it to contact you about the card game (for example, prizes). ' +
-  'You can delete it at any time with /unregister.';
+/** Shown on the panel and in every registration confirmation. */
+export function consentText(): string {
+  const brand = game().brand.name;
+  return (
+    `By registering, you agree that the ${brand} team can see this email and use it to credit your rewards ` +
+    `(giveaways, events, card game) to the ${brand} account with this email and to contact you about them. ` +
+    'You can delete it at any time with /unregister.'
+  );
+}
 
 export async function registerEmail(member: GuildMember, raw: string): Promise<string> {
   const email = normalizeEmail(raw);
@@ -54,7 +60,13 @@ export async function registerEmail(member: GuildMember, raw: string): Promise<s
   if (role && !member.roles.cache.has(role.id)) {
     await member.roles.add(role, 'Registered as Player').catch((err) => logger.warn({ err }, 'Could not add Player role'));
   }
-  await modLog(member.guild, `📝 ${member} ${existing.email ? 'updated their email' : 'registered as **Player**'}.`, 0x57f287);
+  // The full email is shown here on purpose: #mod-log is staff-only and the team needs it to credit rewards.
+  const change = existing.email
+    ? existing.email === email
+      ? `registered again with the same email \`${email}\``
+      : `updated their email: \`${existing.email}\` → \`${email}\``
+    : `registered as **Player** with \`${email}\``;
+  await modLog(member.guild, `📝 ${member} ${change}.`, 0x57f287);
   return email;
 }
 
@@ -73,21 +85,24 @@ export async function unregister(member: GuildMember): Promise<boolean> {
   return true;
 }
 
-/** The pinned panel in #initial-rules. */
+/** The pinned panel in the registration channel (🎁│rewards-signup). */
 export function registrationPanel(): BaseMessageOptions {
+  const brand = game().brand.name;
   const embed = new EmbedBuilder()
     .setColor(0xf2c14e)
-    .setTitle('🎰 Become a Player')
+    .setTitle('🎁 Register for rewards')
     .setDescription(
       [
-        'Register your email to get the **Player** role.',
-        'It is optional: you can explore the server and collect cards without it.',
+        `Register **the email of your ${brand} account** to receive rewards from giveaways, events and the card game.`,
+        `Rewards are credited to the ${brand} account with this email. If you are not registered, or the email does not match an account, we can't send your reward.`,
         '',
-        `🔒 ${CONSENT_TEXT}`,
+        'You also get the **Player** role. Changed your email? Just register again.',
+        '',
+        `🔒 ${consentText()}`,
       ].join('\n'),
     );
   const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId('register:open').setLabel('Register as Player').setEmoji('📝').setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId('register:open').setLabel('Register my email').setEmoji('📝').setStyle(ButtonStyle.Success),
   );
   return { embeds: [embed], components: [row] };
 }
@@ -95,12 +110,12 @@ export function registrationPanel(): BaseMessageOptions {
 export function emailModal(): ModalBuilder {
   return new ModalBuilder()
     .setCustomId('register:submit')
-    .setTitle('Register as Player')
+    .setTitle('Register for rewards')
     .addComponents(
       new ActionRowBuilder<TextInputBuilder>().addComponents(
         new TextInputBuilder()
           .setCustomId('email')
-          .setLabel('Your email')
+          .setLabel(`Email of your ${game().brand.name} account`.slice(0, 45))
           .setPlaceholder('you@example.com')
           .setStyle(TextInputStyle.Short)
           .setRequired(true)

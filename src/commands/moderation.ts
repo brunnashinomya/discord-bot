@@ -19,6 +19,8 @@ import { ALL_CARD_IDS, card, parseCardRef } from '../cards/deck.js';
 import { spawnDrop } from '../cards/drops.js';
 import { grantCard } from '../cards/service.js';
 import { game } from '../config/game.js';
+import { refreshPinnedRules } from '../cards/rulesPanel.js';
+import { POSTED_TEXTS, postText, type PostedTextName } from '../setup/postedTexts.js';
 import { getRulesTemplate, resetRulesText, setRulesText } from '../economy/rulesText.js';
 import { heartsDailyStats } from '../economy/stats.js';
 import { buildPlayersCsv } from '../export/csv.js';
@@ -196,7 +198,8 @@ export const cardsRulesEditCommand: Command = {
       return;
     }
     await setRulesText(text);
-    await ctx.reply('✅ `!cards-rules` text updated. Use `!cards-rules-reset` to go back to the default.', { ephemeral: true });
+    await refreshPinnedRules(ctx.guild);
+    await ctx.reply('✅ `!cards-rules` text updated (also the pinned copy in the cards channel). Use `!cards-rules-reset` to go back to the default.', { ephemeral: true });
     await modLog(ctx.guild, `✏️ ${ctx.member} edited the cards rules text.`);
   },
 };
@@ -208,7 +211,8 @@ export const cardsRulesResetCommand: Command = {
   access: 'moderator',
   async run(ctx) {
     await resetRulesText();
-    await ctx.reply('✅ `!cards-rules` is back to the default text (config/cards-rules.md).', { ephemeral: true });
+    await refreshPinnedRules(ctx.guild);
+    await ctx.reply('✅ `!cards-rules` is back to the default text (config/cards-rules.md), pinned copy included.', { ephemeral: true });
     await modLog(ctx.guild, `↩️ ${ctx.member} reset the cards rules text to default.`);
   },
 };
@@ -234,6 +238,26 @@ export const setupServerCommand: Command = {
       { ephemeral: true },
     );
     await modLog(ctx.guild, `🛠️ ${ctx.member} ran the server setup.`);
+  },
+};
+
+export const postTextCommand: Command = {
+  name: 'post-text',
+  description: 'Post (or update) a team text from config/texts in its channel, e.g. the welcome message',
+  category: 'moderation',
+  access: 'admin',
+  options: [{ name: 'name', description: 'Which text', type: 'string', required: true, choices: POSTED_TEXTS }],
+  async run(ctx) {
+    await ctx.defer(true);
+    const name = ctx.str('name') as PostedTextName;
+    let result: string;
+    try {
+      result = await postText(ctx.guild, name);
+    } catch (err) {
+      throw new UserError((err as Error).message);
+    }
+    await ctx.reply(`✅ ${result}`, { ephemeral: true });
+    await modLog(ctx.guild, `📝 ${ctx.member} posted the ${name} text.`);
   },
 };
 
@@ -294,7 +318,8 @@ export function registerModerationComponents(): void {
     if (action !== 'save' || !interaction.isModalSubmit()) return;
     if (!isModerator(interaction.member)) throw new UserError('Only moderators can edit the rules.');
     await setRulesText(interaction.fields.getTextInputValue('text'));
-    await interaction.reply({ content: '✅ `!cards-rules` text updated.', flags: MessageFlags.Ephemeral });
+    await refreshPinnedRules(interaction.guild);
+    await interaction.reply({ content: '✅ `!cards-rules` text updated (also the pinned copy in the cards channel).', flags: MessageFlags.Ephemeral });
     await modLog(interaction.guild, `✏️ ${interaction.member} edited the cards rules text.`);
   });
 }

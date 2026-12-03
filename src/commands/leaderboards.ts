@@ -13,6 +13,7 @@ import {
   type AllTimeSort,
 } from '../seasons/service.js';
 import { discordDateTimeSeconds } from '../util/time.js';
+import { assertCardsChannel } from './cards.js';
 
 const INDENT = String.fromCharCode(0x2003, 0x2003); // two em spaces
 const rank = (i: number) => ['🥇', '🥈', '🥉'][i] ?? `\`${String(i + 1).padStart(2, ' ')}.\``;
@@ -24,6 +25,7 @@ export const cardsTableCommand: Command = {
   description: 'Season leaderboard: best poker hand, then number of cards',
   category: 'leaderboards',
   async run(ctx) {
+    assertCardsChannel(ctx);
     const cfg = game().leaderboard;
     const [rows, season] = await Promise.all([seasonLeaderboard(cfg.size, cfg.minUniqueCards), currentSeason()]);
     const lines = rows.map(
@@ -58,6 +60,7 @@ export const cardsAllTimeCommand: Command = {
   category: 'leaderboards',
   options: [{ name: 'sort', description: 'What to rank by (default: cards)', type: 'string', choices: ALL_TIME_SORTS }],
   async run(ctx) {
+    assertCardsChannel(ctx);
     const sort = (ctx.str('sort') ?? 'cards') as AllTimeSort;
     const cfg = game().leaderboard;
     const rows = await allTimeLeaderboard(sort, cfg.size, cfg.minAllTimeCards);
@@ -87,6 +90,7 @@ export const profileCommand: Command = {
   category: 'leaderboards',
   options: [{ name: 'user', description: 'Whose profile (default: yours)', type: 'user' }],
   async run(ctx) {
+    assertCardsChannel(ctx);
     const target = ctx.user('user') ?? ctx.member;
     if (target.user.bot) throw new UserError('Bots do not have a profile. 🤖');
     const [p, bal, left] = await Promise.all([memberProfile(target.id), balances(target.id), playsLeft(target.id)]);
@@ -112,7 +116,7 @@ export const profileCommand: Command = {
           value: at
             ? [
                 `🃏 ${at.totalCardsReceived} cards received · 🎴 ${at.distinctCardsEver}/52 variety`,
-                `💬 ${at.interactions} interactions: ${at.qualifyingMessages} messages, ${at.reactionsReceived} reactions received, ` +
+                `💬 ${at.interactions} interactions: ${at.qualifyingMessages} messages, ${at.reactionsReceived} reactions received, ${at.reactionsGiven} given, ` +
                   `${at.dropsClaimed} drops, ${at.memesApproved} memes, ${at.suggestionsApproved} suggestions, ${at.gamesPlayed} games`,
               ].join('\n')
             : 'Nothing yet.',
@@ -144,6 +148,7 @@ export const hallOfFameCommand: Command = {
   category: 'leaderboards',
   options: [{ name: 'season', description: 'Season number (default: latest seasons)', type: 'integer', min: 1 }],
   async run(ctx) {
+    assertCardsChannel(ctx);
     const n = ctx.int('season');
     const seasons = await hallOfFame(n);
     const embed = new EmbedBuilder().setColor(0xf2c14e).setTitle(n ? `🏛️ Hall of Fame · Season ${n}` : '🏛️ Hall of Fame');

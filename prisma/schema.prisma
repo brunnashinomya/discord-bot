@@ -135,7 +135,7 @@ model ActivityFingerprint {
   @@index([memberId, at])
 }
 
-/// Makes sure a message is rewarded only once per reward kind (MEME / SUGGESTION).
+/// Makes sure a message is rewarded only once per reward kind (MEME / MEME_VIRAL_<n> / SUGGESTION).
 model RewardedMessage {
   messageId String
   kind      String
@@ -155,6 +155,23 @@ model ReactionCredit {
 
   @@id([messageId, reactorId])
   @@index([messageId])
+}
+
+/// One row per (message, reactor, emoji) that earned the reactor ♥ points for GIVING a reaction.
+/// Each member is paid for at most N reactions per message; `dayKey` + `points` enforce the daily cap.
+/// The emoji is part of the key so removing and re-adding the same emoji never pays twice.
+model ReactionGiven {
+  messageId String
+  reactorId String
+  emoji     String
+  authorId  String
+  dayKey    String
+  points    Float
+  at        DateTime @default(now())
+
+  @@id([messageId, reactorId, emoji])
+  @@index([messageId, reactorId])
+  @@index([reactorId, dayKey])
 }
 
 /// Daily heart points per member, used by /economy-stats to tune thresholds.
@@ -223,6 +240,7 @@ model AllTimeStats {
   interactionsAt      DateTime?
   qualifyingMessages  Int       @default(0)
   reactionsReceived   Int       @default(0)
+  reactionsGiven      Int       @default(0)
   dropsClaimed        Int       @default(0)
   memesApproved       Int       @default(0)
   suggestionsApproved Int       @default(0)

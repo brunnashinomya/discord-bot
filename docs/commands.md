@@ -2,6 +2,17 @@
 
 Every command works with the `!` prefix **and** as a `/slash` command (with autocomplete). For `!` commands, members can be given as a **mention**, **ID**, **username** or **display name** (`!cards Lucky Player` works).
 
+**Where commands work.** Team and moderators can use every command anywhere.
+
+| Commands | Where (members) | Who sees the answer |
+|---|---|---|
+| `cards`, `cards-table`, `cards-alltime`, `profile`, `hall-of-fame` | 🃏│cards only | Everyone in the channel |
+| Arcade games | 🎰│arcade only (staff too) | Everyone in the channel |
+| `card-list`, `cards-rules`, `help`, `plays` | Anywhere | Only the member (Team/mods can show `cards-rules` to everyone) |
+| `register`, `unregister` | Anywhere | Only the member |
+
+**"Only the member" with `!`.** Discord can only hide answers to `/` commands. For a `!` command, the bot sends the answer by **DM**, deletes the command message and leaves a short note that disappears after 8 seconds. If the member's DMs are closed, the answer is shown in the channel and deleted after a minute, with a hint to use the `/` command.
+
 ## Everyone
 
 ### `!cards [user]`
@@ -12,7 +23,7 @@ Shows the collection as an image:
 - The **top 3 poker hands** (gold glow on the best).
 - Per-suit progress.
 
-Works only in `#cards` (moderators can use it anywhere).
+Works only in **🃏│cards** (Team and moderators can use it anywhere).
 
 ```
 !cards
@@ -22,7 +33,7 @@ Works only in `#cards` (moderators can use it anywhere).
 ```
 
 ### `!cards-table` (aliases `!leaderboard`, `!top`)
-Season top 20. Order:
+🃏│cards only. Season top 20. Order:
 
 1. **Best poker hand** (Royal Flush > Straight Flush > … > High Card, kickers count)
 2. **Number of different cards**
@@ -31,32 +42,37 @@ Season top 20. Order:
 Each row shows the exact date and time (with seconds) in the viewer's time zone. Members need **at least 5 cards** to appear.
 
 ### `!cards-alltime [cards|variety|interactions]` (alias `!alltime`)
-All-time top 20. **Never reset**, not even by `!reset-cards`. Every row shows all three numbers; the argument picks the sort:
+🃏│cards only. All-time top 20. **Never reset**, not even by `!reset-cards`. Every row shows all three numbers; the argument picks the sort:
 
 - `cards` (default): total cards ever received, duplicates included.
 - `variety`: different cards ever owned (x/52).
 - `interactions`: qualifying messages + reactions received + drops claimed + memes approved + suggestions approved + games played.
 
 ### `!profile [user]`
-Current season (cards, best hand), all-time breakdown, points towards the next ♥/♦/♠ card, casino plays left, and past Hall of Fame placements.
+🃏│cards only. Current season (cards, best hand), all-time breakdown, points towards the next ♥/♦/♠ card, casino plays left, and past Hall of Fame placements.
 
 ### `!hall-of-fame [season]` (alias `!hof`)
-Without a number: the top 3 of the latest finished seasons. With a number: that season's full top 20.
+🃏│cards only. Without a number: the top 3 of the latest finished seasons. With a number: that season's full top 20.
 
-### `!cards-rules`
-How to earn cards. The text comes from `config/cards-rules.md` with live numbers from `game.yml`, or the moderators' custom version.
+### `!cards-rules` · `/cards-rules [show:me|everyone]`
+How to earn cards. Works anywhere; **only the member sees it**. Team and moderators can add `everyone` (`!cards-rules everyone`, `/cards-rules show:everyone`) to post it for the whole channel. The text comes from `config/cards-rules.md` with live numbers from `game.yml`, or the moderators' custom version.
 
 ### `!card-list`
-The numbering table: ♠ 1–13, ♥ 14–26, ♦ 27–39, ♣ 40–52 (A, 2 … 10, J, Q, K).
+Works anywhere; only the member sees it. The numbering table: ♠ 1–13, ♥ 14–26, ♦ 27–39, ♣ 40–52 (A, 2 … 10, J, Q, K).
 
 ### `/register` · `!register <email>` · `/unregister`
-Registers an email and gives the **Player** role. Optional.
+Registers **the email of the member's Flush.io account**, so rewards (giveaways, events, card game) can be credited to that account. Gives the **Player** role, which unlocks no channels. Registering again replaces the email.
 
-- **Best:** the **Register as Player** button in `#initial-rules`, or `/register`, which opens a private form.
+- **Best:** the **Register my email** button in **🎁│rewards-signup**, or `/register`, which opens a private form.
 - `!register me@mail.com`: the bot **deletes the message immediately** and confirms by DM.
 - `/unregister`: deletes the email and removes the role.
+- 📋│mod-log (staff only) shows the email on every registration and email change (old → new), so the team can credit rewards.
 
-### Casino (`#casino` only, ♠ spades)
+
+### Support
+Discord tickets are switched off: members use the messenger in the [Help Centre](https://help.flush.io/). See [server-setup.md](server-setup.md#support).
+
+### Arcade (**🎰│arcade** only, ♠ spades, "play money")
 
 | Command | Win | Reward |
 |---|---|---|
@@ -68,36 +84,38 @@ Registers an email and gives the **Player** role. Optional.
 | `!coinflip heads\|tails` | 50% | 1 pt |
 | `!highcard` | 50% vs the bot | 1 pt |
 | `!highcard @user` | duel: the other member accepts; both use a play | 1 pt to the winner |
-| `!plays` | Plays left today and ♠ points | |
+| `!plays` (or `!arcade`) | Plays left today and ♠ points | |
 
 Defaults: 5 plays per day, 4 points = 1 spade, max 1 spade per day.
 
 ### `!help`
-Lists the commands you can use (moderators also see moderator commands).
+Works anywhere; only the member sees it, for every role. Lists the commands you can use (moderators also see moderator commands).
 
 ## Moderators
 
 | Command | Example | Notes |
 |---|---|---|
-| `!give-card <user> [card]` | `!give-card @Ana` · `!give-card @Ana 34` · `!give-card @Ana Q♥` · `!give-card @Ana 10d` | No card = random. Logged in `#mod-log` |
+| `!give-card <user> [card]` | `!give-card @Ana` · `!give-card @Ana 34` · `!give-card @Ana Q♥` · `!give-card @Ana 10d` | No card = random. Logged in 📋│mod-log |
 | `!drop-card [card]` | `!drop-card` · `!drop-card AS` | Drops in the current channel; first 🃏 reaction wins; expires after 10 min |
-| `/export-players [separator]` | `/export-players separator:semicolon` | CSV: discord_id, username, display_name, email, registered_at, season cards, best hand, all-time cards. `!export-players` only works inside `#mod-log`. Use `semicolon` for Excel in Portuguese/Spanish/French/German |
+| `/export-players [separator]` | `/export-players separator:semicolon` | CSV: discord_id, username, display_name, email, registered_at, season cards, best hand, all-time cards. `!export-players` only works inside 📋│mod-log. Use `semicolon` for Excel in Portuguese/Spanish/French/German |
 | `!reset-cards` | | **Ends the season for everyone**: saves the top 20 to the Hall of Fame, clears every collection, starts Season N+1. Shows a warning with a **Confirm** button only you can press (60 s) |
 | `!reset-cards <user>` | `!reset-cards @Ana` | Clears only that member's season collection (no new season) |
 | `!economy-stats [days]` | `!economy-stats 30` | Median/p90 daily ♥ points and suggested thresholds |
-| `/cards-rules-edit` | | Opens an editor prefilled with the current text. `!cards-rules-edit <text>` also works. Placeholders like `{hearts.pointsPerCard}` are filled automatically |
-| `!cards-rules-reset` | | Back to `config/cards-rules.md` |
+| `/cards-rules-edit` | | Opens an editor prefilled with the current text. `!cards-rules-edit <text>` also works. Placeholders like `{hearts.pointsPerCard}` are filled automatically. The pinned copy in 🃏│cards updates too |
+| `!cards-rules-reset` | | Back to `config/cards-rules.md` (pinned copy too) |
 
-**Approving memes and suggestions (no command):**
+**Approving memes, suggestions and bug reports (no command):**
 
-- Moderator reacts **♦️** on a message in `#memes` → the author gets ♦ points.
-- Moderator reacts **♣️** in `#suggestions` → the author gets a ♣ card right away.
-- The bot reacts ✅ (counted) or ⏳ (cap reached, paid later).
+- Moderator reacts **♦️** on a message in **😂│memes** → the author gets ♦ points.
+- Moderator reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → the author gets a ♣ card right away.
+- Then set the forum tag (e.g. *Planned*, *Confirmed*, *Fixed*) so everyone sees what happened.
+- If the approval unlocks no card yet, the bot adds nothing (the ♦️ already shows it). It reacts ⏳ when a card was earned but the daily/weekly limit holds it (paid later), and 🔥 when a meme earns viral points.
 
 ## Admins
 
 | Command | Notes |
 |---|---|
-| `/setup-server [lock:yes\|no]` | See [server-setup.md](server-setup.md) |
+| `/setup-server [lock:yes\|no]` | Builds roles, channels, forums, permissions and panels from `config/server-layout.yml`. Safe to run again. See [server-setup.md](server-setup.md) |
+| `/post-text name:<welcome\|rules\|responsible-gaming>` | Posts a text from `config/texts/<name>.md` in its channel. Run it again after editing the file: the message is edited in place. See [server-texts.md](server-texts.md) |
 
 `!reset-cards` can be limited to admins with `reset.adminOnly: true` in `game.yml`.

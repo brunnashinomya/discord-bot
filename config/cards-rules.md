@@ -9,17 +9,19 @@ Cards drop randomly in chat. The **first** member to react with {drops.claimEmoj
 **♥ Hearts: be active in the chat**
 • A message with at least {hearts.minWords} words / {hearts.minChars} letters = **{hearts.pointsPerMessage} pt** (no spam: {hearts.cooldownSeconds}s between counted messages, repeated messages do not count)
 • Each reaction **you receive** from another member = **{hearts.pointsPerReactionReceived} pt** (up to {hearts.maxReactionsCountedPerMessage} per message)
+• React to other members' posts = **{hearts.pointsPerReactionGiven} pt** per reaction (up to {hearts.maxReactionsGivenPerMessage} per post, posts under {hearts.reactionGivenMaxAgeHours} h old, max {hearts.maxReactionGivenPointsPerDay} pts per day)
 • **{hearts.pointsPerCard} pts = 1 ♥ card** · max {hearts.maxCardsPerDay} per day
 
 **♦ Diamonds: post great memes in #{channels.memes}**
-• A moderator reacts {diamonds.approveEmoji} = **{diamonds.pointsPerApproval} pt** ({diamonds.viralPoints} pts if the meme already has {diamonds.viralReactions}+ reactions)
+• A moderator reacts {diamonds.approveEmoji} = **{diamonds.pointsPerApproval} pt**
+• Your meme goes viral = **+{diamonds.pointsPerViralTier} pt** at each milestone of {diamonds.viralTiers} different members reacting (no approval needed)
 • **{diamonds.pointsPerCard} pts = 1 ♦ card** · max {diamonds.maxCardsPerDay} per day
 
-**♣ Clubs: help improve the server in #{channels.suggestions}**
-• Post a suggestion or bug report. If a moderator reacts {clubs.approveEmoji}, you get a **♣ card right away**
+**♣ Clubs: help improve the casino in #{channels.bugReports} and #{channels.suggestions}**
+• Post a bug report or a suggestion. If a moderator reacts {clubs.approveEmoji}, you get a **♣ card right away**
 • Max {clubs.maxCardsPerWeek} per week
 
-**♠ Spades: play at the casino in #{channels.casino}**
+**♠ Spades: play mini-games in #{channels.arcade}**
 • `{prefix}roulette` · `{prefix}slots` · `{prefix}blackjack` · `{prefix}rps` · `{prefix}coinflip` · `{prefix}highcard`
 • **{spades.playsPerDay} plays per day.** A win = ♠ points, jackpots = a full card
 • **{spades.pointsPerCard} pts = 1 ♠ card** · max {spades.maxCardsPerDay} per day
@@ -27,4 +29,4 @@ Cards drop randomly in chat. The **first** member to react with {drops.claimEmoj
 **📊 Commands**
 `{prefix}cards` your collection · `{prefix}cards @user` someone else's · `{prefix}cards-table` season ranking (min. {leaderboard.minUniqueCards} cards) · `{prefix}cards-alltime` all-time ranking · `{prefix}profile` · `{prefix}help`
 
-*Play money only: nothing here can be bought or sold.*
+*"Play money" only: cards and mini-games have no real value and cannot be bought, sold or exchanged.*

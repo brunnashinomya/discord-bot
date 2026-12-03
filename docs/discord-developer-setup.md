@@ -24,16 +24,19 @@ You do this once. It takes about 10 minutes.
 
 | Permission | Why |
 |---|---|
-| Manage Roles | Give Verified / Player roles, used by `/setup-server` |
-| Manage Channels | `/setup-server` creates channels and sets permissions |
+| Manage Roles | Give Verified / Player / Alpha Tester roles, create roles and channel permissions in `/setup-server` |
+| Manage Channels | `/setup-server` creates categories, channels and forums |
 | View Channels, Send Messages, Embed Links, Attach Files, Read Message History | Normal operation, images |
 | Add Reactions | Adds 🃏 to drops |
-| Manage Messages | Deletes `!register` messages (email privacy), removes invalid reactions, pins the panel |
+| Manage Messages | Deletes `!register` messages (email privacy), removes invalid reactions, pins the panels |
+| Create Private Threads, Send Messages in Threads, Manage Threads | Support tickets (private threads), closing tickets, letting the team see every ticket |
+| Connect, Speak | Lets `/setup-server` set permissions on voice channels (🔊│lounge, private areas) |
+| Moderate Members, Manage Nicknames, Mention @everyone/All Roles | Only so `/setup-server` can give these to the **Moderator** role |
 | Use External Emojis | Only if you configure custom emojis |
 
 Open the generated URL, pick your server, authorize.
 
-Alternatively give the bot **Administrator** while setting up, run `/setup-server`, then replace it with the list above.
+**Easiest:** give the bot **Administrator** while setting up, run `/setup-server` (see [server-setup.md](server-setup.md)), then replace it with the list above. With Administrator the bot can also give **Founder** the Administrator permission. A bot can only hand out permissions it has itself: if it lacks one, the setup report tells you what was skipped.
 
 ## 3. Server ID
 
@@ -41,7 +44,7 @@ Discord → User Settings → Advanced → **Developer Mode** on. Right-click yo
 
 ## 4. Role order (important)
 
-Server Settings → Roles: drag the **bot's role above `Verified` and `Player`**. A bot can only give roles that are below its own. `/setup-server` warns you if this is wrong.
+Server Settings → Roles: drag the **bot's role above every role it manages** (Verified, Player, Alpha Tester and the other roles `/setup-server` creates). Only **Founder** should be above it. A bot can only give roles that are below its own. `/setup-server` warns you if this is wrong.
 
 ## 5. Start
 

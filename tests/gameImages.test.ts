@@ -39,5 +39,6 @@ describe('game images', () => {
   it('renders high card and coin flip', () => {
     expect(isPng(renderHighCard({ nameA: 'A', nameB: 'B', a: 1, b: 2, winner: 'a' }))).toBe(true);
     expect(isPng(renderCoin({ side: 'tails', call: 'heads', win: false }))).toBe(true);
+    expect(isPng(renderCoin({ side: 'heads', call: 'heads', win: true }))).toBe(true);
   });
 });

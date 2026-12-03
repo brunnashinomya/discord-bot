@@ -1,6 +1,6 @@
 import { AttachmentBuilder, EmbedBuilder, escapeMarkdown } from 'discord.js';
 import { UserError, type Command, type CommandContext } from '../bot/commands.js';
-import { isModerator } from '../bot/permissions.js';
+import { isStaff } from '../bot/permissions.js';
 import { channelMatches, resolveChannel } from '../bot/resolve.js';
 import { card, SUITS, SUIT_NAME, SUIT_SYMBOL, cardIdsOfSuit } from '../cards/deck.js';
 import { currentSeason, ownedCards } from '../cards/service.js';
@@ -8,11 +8,11 @@ import { game } from '../config/game.js';
 import { bestHands } from '../poker/evaluator.js';
 import { renderCollection } from '../render/collectionImage.js';
 
-/** !cards only works in the dedicated channel (moderators can use it anywhere). */
-function assertCardsChannel(ctx: CommandContext): void {
+/** Collection and leaderboard commands only work in the cards channel (Team and moderators: anywhere). */
+export function assertCardsChannel(ctx: CommandContext): void {
   const ref = game().channels.cards;
   const target = resolveChannel(ctx.guild, ref);
-  if (!target || isModerator(ctx.member)) return;
+  if (!target || isStaff(ctx.member)) return;
   const id = ctx.channel.isThread() ? (ctx.channel.parentId ?? ctx.channel.id) : ctx.channel.id;
   if (!channelMatches(ctx.guild, id, ref)) throw new UserError(`Use this command in ${target}.`);
 }
@@ -60,7 +60,7 @@ export const cardsCommand: Command = {
 
 export const cardListCommand: Command = {
   name: 'card-list',
-  description: 'The numbers of the 52 cards (used by !give-card)',
+  description: 'The numbers of the 52 cards (used by !give-card). Only you see it',
   category: 'cards',
   async run(ctx) {
     const embed = new EmbedBuilder()
@@ -75,6 +75,6 @@ export const cardListCommand: Command = {
           .join('  '),
       });
     }
-    await ctx.reply({ embeds: [embed] });
+    await ctx.reply({ embeds: [embed] }, { private: true });
   },
 };
