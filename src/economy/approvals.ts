@@ -1,10 +1,10 @@
 /**
- * ♦ Diamonds (memes) and ♣ Clubs (suggestions and bug reports): a moderator reacts with the configured emoji
- * on a member's message. Each message pays only once, however many moderators react.
+ * ♦ Diamonds (memes) and ♣ Clubs (suggestions and bug reports): a staff member (moderator or Team) reacts with the configured emoji
+ * on a member's message. Each message pays only once, however many staff members react.
  * Memes can also earn viral points from member reactions, with or without an approval (see memeViral.ts).
  */
 import type { MessageReaction, PartialMessageReaction, PartialUser, User } from 'discord.js';
-import { isModerator } from '../bot/permissions.js';
+import { isStaff } from '../bot/permissions.js';
 import { channelMatches, identity } from '../bot/resolve.js';
 import { announceGrants } from '../cards/announce.js';
 import { recordInteraction } from '../cards/service.js';
@@ -25,7 +25,7 @@ export async function claimRewardSlot(messageId: string, kind: RewardKind, membe
   }
 }
 
-/** Returns true if the reaction was a moderator approval (handled). */
+/** Returns true if the reaction was a staff approval (handled). */
 export async function onReactionForApprovals(
   reaction: MessageReaction | PartialMessageReaction,
   user: User | PartialUser,
@@ -48,7 +48,7 @@ export async function onReactionForApprovals(
   if (!isMeme && !isSuggestion) return false;
 
   const mod = await message.guild.members.fetch(user.id).catch(() => undefined);
-  if (!mod || !isModerator(mod)) return false;
+  if (!mod || !isStaff(mod)) return false;
   if (mod.id === message.author.id) return true; // no self-approval
   const author = await message.guild.members.fetch(message.author.id).catch(() => undefined);
   if (!author) return true;
@@ -63,8 +63,8 @@ export async function onReactionForApprovals(
       maxCardsPerDay: cfg.diamonds.maxCardsPerDay,
     });
     logger.info({ author: author.id, mod: mod.id, points }, 'Meme approved');
-    if (res.granted.length) await announceGrants(message.channel, author, res.granted, 'a moderator loved your meme ♦');
-    // ♦ = approved, points added (same emoji the moderators approve with); ⏳ = daily card limit, paid later.
+    if (res.granted.length) await announceGrants(message.channel, author, res.granted, 'the team loved your meme ♦');
+    // ♦ = approved, points added (same emoji the staff approve with); ⏳ = daily card limit, paid later.
     else await message.react(res.capped ? '⏳' : cfg.diamonds.approveEmoji).catch(() => undefined);
     return true;
   }
@@ -73,7 +73,7 @@ export async function onReactionForApprovals(
   await recordInteraction(who, 'suggestionsApproved');
   const res = await awardPoints(who, 'clubs', 1, { pointsPerCard: 1, maxCardsPerWeek: cfg.clubs.maxCardsPerWeek });
   logger.info({ author: author.id, mod: mod.id, bugReport: isBugReport }, 'Feedback approved');
-  const why = isBugReport ? 'a moderator approved your bug report ♣' : 'a moderator approved your suggestion ♣';
+  const why = isBugReport ? 'the team approved your bug report ♣' : 'the team approved your suggestion ♣';
   if (res.granted.length) await announceGrants(message.channel, author, res.granted, why);
   else await message.react('⏳').catch(() => undefined); // weekly limit reached, paid next week
   return true;

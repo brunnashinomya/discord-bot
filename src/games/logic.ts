@@ -77,8 +77,9 @@ export function playCoinflip(call: CoinSide, rng: Rng = cryptoRng) {
 }
 
 // ---------------------------------------------------------------- Slots (3 reels × 6 symbols)
-export const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '♠️'] as const;
-export const SLOT_JACKPOT = '♠️';
+/** The fox (Flush.io's mascot) is the jackpot symbol. */
+export const SLOT_SYMBOLS = ['🍒', '🍋', '🔔', '⭐', '💎', '🦊'] as const;
+export const SLOT_JACKPOT = '🦊';
 
 export function playSlots(rng: Rng = cryptoRng) {
   const reels = [pick(SLOT_SYMBOLS, rng), pick(SLOT_SYMBOLS, rng), pick(SLOT_SYMBOLS, rng)];

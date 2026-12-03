@@ -442,6 +442,25 @@ const SLOT_DRAW: Record<string, SymbolDrawer> = {
     drawSuit(ctx, 'spades', cx, cy, s * 0.96, COLORS.goldDeep);
     drawSuit(ctx, 'spades', cx, cy + s * 0.01, s * 0.84, COLORS.black);
   },
+  /** Jackpot: the Flush.io fox in a gold medallion (a spade if assets/brand/fox-mascot.png is missing). */
+  '🦊': (ctx, cx, cy, s) => {
+    const fox = brandImage('fox-mascot.png');
+    if (!fox) {
+      SLOT_DRAW['♠️']?.(ctx, cx, cy, s);
+      return;
+    }
+    const r = s * 0.47;
+    ctx.save();
+    ctx.fillStyle = radial(ctx, cx, cy, r + s * 0.05, '#ffe27a', COLORS.goldDeep);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r + s * 0.05, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.drawImage(fox, cx - r, cy - r, r * 2, r * 2);
+    ctx.restore();
+  },
 };
 
 export interface SlotsImageInput {
@@ -467,8 +486,8 @@ export function renderSlots(input: SlotsImageInput): Buffer {
   const bh = H - 60;
   ctx.save();
   const body = ctx.createLinearGradient(0, by, 0, by + bh);
-  body.addColorStop(0, '#a3203a');
-  body.addColorStop(1, '#4d0b16');
+  body.addColorStop(0, COLORS.brand);
+  body.addColorStop(1, COLORS.brandDeep);
   ctx.shadowColor = 'rgba(0,0,0,0.6)';
   ctx.shadowBlur = 24;
   ctx.shadowOffsetY = 6;
@@ -482,9 +501,10 @@ export function renderSlots(input: SlotsImageInput): Buffer {
   ctx.restore();
 
   // Marquee with bulbs.
-  label(ctx, 'LUCKY SPADES', W / 2, by + 44, 30, COLORS.gold);
-  drawSuit(ctx, 'spades', W / 2 - 170, by + 44, 26, COLORS.gold);
-  drawSuit(ctx, 'spades', W / 2 + 170, by + 44, 26, COLORS.gold);
+  label(ctx, 'SLOTS', W / 2, by + 44, 30, COLORS.gold);
+  for (const dx of [-100, 100]) {
+    if (!drawBrandLogo(ctx, W / 2 + dx, by + 44, 34)) drawSuit(ctx, 'spades', W / 2 + dx, by + 44, 26, COLORS.gold);
+  }
   for (let i = 0; i < 15; i++) {
     const x = bx + 40 + (i * (bw - 80)) / 14;
     ctx.fillStyle = i % 2 === 0 ? '#fff4c2' : '#f2c14e';

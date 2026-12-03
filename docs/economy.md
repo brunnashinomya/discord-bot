@@ -68,12 +68,12 @@ days to finish the ♥ suit ≈ 13 × T ÷ (points per day)
 
 Two independent ways to earn ♦ points on a meme in `#memes`:
 
-- **Approval:** a moderator reacts **♦️** → **1 pt** to the author, once per message no matter how many mods react.
+- **Approval:** a staff member (moderator or Team) reacts **♦️** → **1 pt** to the author, once per message no matter how many staff react.
 - **Viral tiers (`viralTiers: [5, 10]`):** when **5** distinct members have reacted → **+1 pt**; at **10** → **+1 pt** more. Each tier pays once.
 
 They don't depend on each other, and the order doesn't matter: a meme posted while the team is offline can go viral first and be approved later (or never). A meme with an approval and 10+ reactors earns **1 + 1 + 1 = 3 pts = a whole ♦ card**.
 
-**Distinct members** means different people: one person with five emoji counts once. Only **verified** members count, never the author or bots. A moderator's ♦️ approval is not counted as a like (a regular member who reacts ♦️ is). Reactions count for 7 days after the meme is posted. When a tier pays but no card is unlocked yet, the bot reacts 🔥 on the meme. In every suit, ⏳ means a card was earned but a daily/weekly limit holds it until tomorrow (next week for ♣). When a moderator approves a meme and no card is unlocked yet, the bot adds its own ♦️ to confirm the points were counted. Both emoji are explained in `!cards-rules`.
+**Distinct members** means different people: one person with five emoji counts once. Only **verified** members count, never the author or bots. A staff member's ♦️ approval is not counted as a like (a regular member who reacts ♦️ is). Reactions count for 7 days after the meme is posted. When a tier pays but no card is unlocked yet, the bot reacts 🔥 on the meme. In every suit, ⏳ means a card was earned but a daily/weekly limit holds it until tomorrow (next week for ♣). When a staff member approves a meme and no card is unlocked yet, the bot adds its own ♦️ to confirm the points were counted. Both emoji are explained in `!cards-rules`.
 
 - **`pointsPerCard: 3`, `maxCardsPerDay: 1`**
 
@@ -83,7 +83,7 @@ Want it faster? Set `pointsPerCard: 2`. As the server grows, raise the tiers (e.
 
 ## ♣ Clubs: suggestions and bug reports
 
-- A moderator reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → **a ♣ card right away**. A bug found is worth as much as a good idea.
+- A staff member (moderator or Team) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → **a ♣ card right away**. A bug found is worth as much as a good idea.
 - Each post pays once. Reacting on a reply inside a post also works, e.g. a member who added the steps to reproduce a bug.
 - `maxCardsPerWeek: 3` (suggestions and bug reports together): approvals beyond that are held (⏳) and paid the next week.
 

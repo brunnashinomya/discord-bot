@@ -170,7 +170,7 @@ export const coinflipCommand: Command = {
 
 export const slotsCommand: Command = {
   name: 'slots',
-  description: 'Spin the slot machine: pair 1 pt, triple 2 pts, ♠️♠️♠️ jackpot',
+  description: 'Spin the slot machine: pair 1 pt, triple 2 pts, 🦊🦊🦊 jackpot',
   category: 'casino',
   async run(ctx) {
     assertArcadeChannel(ctx.channel);

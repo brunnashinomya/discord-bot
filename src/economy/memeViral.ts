@@ -5,7 +5,7 @@
  * and be approved later (or never). With the defaults: approval 1 + 5 reactors 1 + 10 reactors 1 = 3 pts = 1 ♦ card.
  */
 import type { Guild, Message, MessageReaction, PartialMessageReaction } from 'discord.js';
-import { isModerator, isVerified } from '../bot/permissions.js';
+import { isStaff, isVerified } from '../bot/permissions.js';
 import { channelMatches, identity } from '../bot/resolve.js';
 import { announceGrants } from '../cards/announce.js';
 import { game } from '../config/game.js';
@@ -48,7 +48,7 @@ async function distinctVerifiedReactors(message: Message<true>, guild: Guild): P
   if (ids.size === 0) return 0;
   const members = await guild.members.fetch({ user: [...ids] }).catch(() => undefined);
   if (!members) return 0;
-  return members.filter((m) => isVerified(m) && (likers.has(m.id) || !isModerator(m))).size;
+  return members.filter((m) => isVerified(m) && (likers.has(m.id) || !isStaff(m))).size;
 }
 
 /** Runs on every reaction added in #memes, including the approval emoji. */

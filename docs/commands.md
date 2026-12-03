@@ -78,7 +78,7 @@ Discord tickets are switched off: members use the messenger in the [Help Centre]
 |---|---|---|
 | `!roulette red\|black\|odd\|even\|low\|high` | 48.6% | 1 ♠ pt |
 | `!roulette 0-36` | 2.7% | **full ♠ card** |
-| `!slots` | pair 41.7% · triple 2.3% · ♠️♠️♠️ 0.46% | 1 pt · 2 pts · full card |
+| `!slots` | pair 41.7% · triple 2.3% · 🦊🦊🦊 0.46% | 1 pt · 2 pts · full card |
 | `!blackjack` (buttons Hit/Stand) | ≈ 43% · natural ≈ 4.8% | 1 pt · 2 pts |
 | `!rps rock\|paper\|scissors` | 33% (ties are free) | 1 pt |
 | `!coinflip heads\|tails` | 50% | 1 pt |
@@ -106,10 +106,10 @@ Works anywhere; only the member sees it, for every role. Lists the commands you 
 
 **Approving memes, suggestions and bug reports (no command):**
 
-- Moderator reacts **♦️** on a message in **😂│memes** → the author gets ♦ points.
-- Moderator reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → the author gets a ♣ card right away.
+- A staff member (moderator or Team) reacts **♦️** on a message in **😂│memes** → the author gets ♦ points.
+- A staff member (moderator or Team) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → the author gets a ♣ card right away.
 - Then set the forum tag (e.g. *Planned*, *Confirmed*, *Fixed*) so everyone sees what happened.
-- If the approval unlocks no card yet, the bot adds nothing (the ♦️ already shows it). It reacts ⏳ when a card was earned but the daily/weekly limit holds it (paid later), and 🔥 when a meme earns viral points.
+- If a meme approval unlocks no card yet, the bot adds its own ♦️ to confirm the points. It reacts ⏳ when a card was earned but the daily/weekly limit holds it (paid later), and 🔥 when a meme earns viral points.
 
 ## Admins
 

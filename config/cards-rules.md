@@ -13,12 +13,12 @@ Cards drop randomly in chat. The **first** member to react with {drops.claimEmoj
 • **{hearts.pointsPerCard} pts = 1 ♥ card** · max {hearts.maxCardsPerDay} per day
 
 **♦ Diamonds: post great memes in #{channels.memes}**
-• A moderator reacts {diamonds.approveEmoji} = **{diamonds.pointsPerApproval} pt**
+• The team reacts {diamonds.approveEmoji} = **{diamonds.pointsPerApproval} pt**
 • Your meme goes viral = **+{diamonds.pointsPerViralTier} pt** at each milestone of {diamonds.viralTiers} different members reacting (no approval needed)
 • **{diamonds.pointsPerCard} pts = 1 ♦ card** · max {diamonds.maxCardsPerDay} per day
 
 **♣ Clubs: help improve the casino in #{channels.bugReports} and #{channels.suggestions}**
-• Post a bug report or a suggestion. If a moderator reacts {clubs.approveEmoji}, you get a **♣ card right away**
+• Post a bug report or a suggestion. If the team reacts {clubs.approveEmoji}, you get a **♣ card right away**
 • Max {clubs.maxCardsPerWeek} per week
 
 **♠ Spades: play mini-games in #{channels.arcade}**

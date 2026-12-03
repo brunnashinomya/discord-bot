@@ -101,20 +101,20 @@ hearts:
   pointsPerCard: 3
   maxCardsPerDay: 50
 
-# ♦ Diamonds: memes (moderator approval + viral reactions)
+# ♦ Diamonds: memes (staff approval + viral reactions)
 diamonds:
   enabled: true
   approveEmoji: "♦️"
   pointsPerApproval: 1
   # Viral bonus: each tier of distinct verified members reacting pays pointsPerViralTier once,
-  # with or without a moderator approval (a meme can go viral first and be approved later).
+  # with or without a staff approval (a meme can go viral first and be approved later).
   # Approval 1 + 5 reactors 1 + 10 reactors 1 = 3 pts = 1 ♦ card.
   viralTiers: [2, 3]
   pointsPerViralTier: 1
   pointsPerCard: 1
   maxCardsPerDay: 50
 
-# ♣ Clubs: suggestions / bug reports approved by a moderator
+# ♣ Clubs: suggestions / bug reports approved by staff (moderator or Team)
 clubs:
   enabled: true
   approveEmoji: "♣️"

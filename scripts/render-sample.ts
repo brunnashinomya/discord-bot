@@ -65,7 +65,7 @@ writeFileSync(
 );
 writeFileSync('tmp/game-highcard.png', renderHighCard({ nameA: 'HighRoller_99', nameB: 'Dealer', a: 25, b: 9, winner: 'a' }));
 writeFileSync('tmp/game-slots-pair.png', renderSlots({ reels: ['🍒', '💎', '🍒'], symbols: SLOT_SYMBOLS, outcome: 'pair' }));
-writeFileSync('tmp/game-slots-jackpot.png', renderSlots({ reels: ['♠️', '♠️', '♠️'], symbols: SLOT_SYMBOLS, outcome: 'jackpot' }));
+writeFileSync('tmp/game-slots-jackpot.png', renderSlots({ reels: ['🦊', '🦊', '🦊'], symbols: SLOT_SYMBOLS, outcome: 'jackpot' }));
 writeFileSync('tmp/game-slots-none.png', renderSlots({ reels: ['🍋', '🔔', '⭐'], symbols: SLOT_SYMBOLS, outcome: 'none' }));
 writeFileSync('tmp/game-roulette.png', renderRoulette({ n: 23, color: 'red', bet: 'Red', win: true, traits: 'Red · Odd · High' }));
 writeFileSync('tmp/game-coin-heads.png', renderCoin({ side: 'heads', call: 'heads', win: true }));

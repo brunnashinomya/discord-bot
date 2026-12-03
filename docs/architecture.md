@@ -30,7 +30,7 @@ src/
   economy/
     ledger.ts              applyPoints() (pure math) + awardPoints() (DB + grant)
     hearts.ts              ♥ chat-activity rules (messages, reactions received and given)
-    approvals.ts           ♦ meme / ♣ suggestion + bug report moderator approvals (forum posts too)
+    approvals.ts           ♦ meme / ♣ suggestion + bug report staff approvals (forum posts too)
     memeViral.ts           ♦ viral meme tiers (distinct members reacting, no approval needed)
     stats.ts               /economy-stats numbers
     rulesText.ts           !cards-rules template, placeholders, overrides
