@@ -1,4 +1,4 @@
-import type { Guild, GuildBasedChannel, GuildMember, GuildTextBasedChannel, Role } from 'discord.js';
+import type { Collection, Guild, GuildBasedChannel, GuildMember, GuildTextBasedChannel, Role } from 'discord.js';
 import type { MemberIdentity } from '../cards/service.js';
 
 const snowflake = /^\d{17,20}$/;
@@ -9,6 +9,24 @@ export const slugName = (s: string) =>
   normName(s)
     .replace(/[^\p{L}\p{N}-]+/gu, '')
     .replace(/^-+|-+$/g, '');
+
+const loadingMembers = new Map<string, Promise<Collection<string, GuildMember>>>();
+
+/**
+ * Every member of the server. Uses the bot's member cache when it is complete (the Server Members intent keeps it
+ * up to date after the first load) and asks Discord only when it is not. Discord allows one full member download
+ * about every 30 seconds, so callers at the same time share one request. Throws if Discord refuses: never returns
+ * a partial list as if it were complete.
+ */
+export async function allMembers(guild: Guild): Promise<Collection<string, GuildMember>> {
+  if (guild.members.cache.size >= guild.memberCount) return guild.members.cache;
+  let loading = loadingMembers.get(guild.id);
+  if (!loading) {
+    loading = guild.members.fetch().finally(() => loadingMembers.delete(guild.id));
+    loadingMembers.set(guild.id, loading);
+  }
+  return loading;
+}
 
 /** Finds a role by ID or name (case-insensitive). */
 export function resolveRole(guild: Guild, ref: string): Role | undefined {

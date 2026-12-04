@@ -143,3 +143,23 @@ spades:
 reset:
   # true = only server Administrators can run !reset-cards (otherwise Moderators too)
   adminOnly: false
+
+# 📊 Community stats (staff only): /community-stats, /member-stats, /top-active, /voice-log,
+# /stage-events, /stats-export and a weekly report. Only counts are stored, never message text.
+# Full guide: docs/community-stats.md
+stats:
+  enabled: true
+  # Messages here are not counted (staff channels).
+  excludedChannels: ["🔒│team-chat", "📋│mod-log"]
+  # Leave staff (Moderator, Team, Founder, Community Manager, admins) out of the community numbers.
+  # /member-stats still works for a staff member. Stage event attendance always includes staff.
+  # false here so your own test activity shows up (game.yml uses true).
+  excludeStaff: false
+  # Readable names for invite codes in the reports. The code is the part after discord.gg/
+  # e.g. "aB3dE9": "X bio". "vanity" = the custom server URL.
+  inviteLabels: {}
+  weeklyReport:
+    enabled: true
+    channel: ""            # "" = mod-log (channels.modLog)
+    day: monday
+    hour: 10               # in `timezone` above (UTC)

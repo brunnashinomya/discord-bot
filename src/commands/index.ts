@@ -28,6 +28,7 @@ import {
   postTextCommand,
 } from './moderation.js';
 import { registerCommand, unregisterCommand } from './player.js';
+import { STATS_COMMANDS } from './stats.js';
 
 export const ALL_COMMANDS: Command[] = [
   cardsCommand,
@@ -55,6 +56,7 @@ export const ALL_COMMANDS: Command[] = [
   cardsRulesResetCommand,
   setupServerCommand,
   postTextCommand,
+  ...STATS_COMMANDS,
 ];
 ALL_COMMANDS.push(makeHelpCommand(() => ALL_COMMANDS));
 

@@ -1,12 +1,13 @@
 /** Calendar helpers that respect the configured time zone for daily/weekly caps. */
 
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+
 function parts(date: Date, timeZone: string) {
-  const fmt = new Intl.DateTimeFormat('en-CA', {
-    timeZone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  });
+  let fmt = dateFormats.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-CA', { timeZone, year: 'numeric', month: '2-digit', day: '2-digit' });
+    dateFormats.set(timeZone, fmt);
+  }
   const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, x.value]));
   return { y: Number(p.year), m: Number(p.month), d: Number(p.day) };
 }
@@ -55,4 +56,42 @@ export function discordDateTimeSeconds(date: Date): string {
 /** "2026-11-27 14:03:09 UTC" */
 export function utcStamp(date: Date): string {
   return `${date.toISOString().slice(0, 19).replace('T', ' ')} UTC`;
+}
+
+/** Adds `n` days (can be negative) to a "YYYY-MM-DD" key. */
+export function addDays(key: string, n: number): string {
+  const d = new Date(`${key}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+
+/** Whole days from `from` to `to` (both "YYYY-MM-DD"); negative when `to` is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+const WEEKDAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'] as const;
+export type Weekday = (typeof WEEKDAYS)[number];
+
+/** Weekday name ("monday") and hour (0–23) of `date` in the given time zone. */
+const weekdayHourFormats = new Map<string, Intl.DateTimeFormat>();
+
+export function localWeekdayHour(date: Date, timeZone: string): { weekday: Weekday; hour: number } {
+  let fmt = weekdayHourFormats.get(timeZone);
+  if (!fmt) {
+    fmt = new Intl.DateTimeFormat('en-US', { timeZone, weekday: 'long', hour: '2-digit', hourCycle: 'h23' });
+    weekdayHourFormats.set(timeZone, fmt);
+  }
+  const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, x.value]));
+  return { weekday: (p.weekday ?? 'sunday').toLowerCase() as Weekday, hour: Number(p.hour ?? 0) };
+}
+
+/** Day key and hour (0–23) of `date` in the given time zone. */
+export function dayHour(date: Date, timeZone: string): { dayKey: string; hour: number } {
+  return { dayKey: dayKey(date, timeZone), hour: localWeekdayHour(date, timeZone).hour };
+}
+
+/** Weekday name of a "YYYY-MM-DD" key. */
+export function weekdayOfKey(key: string): Weekday {
+  return WEEKDAYS[new Date(`${key}T12:00:00Z`).getUTCDay()]!;
 }

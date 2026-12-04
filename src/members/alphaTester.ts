@@ -8,7 +8,7 @@
  */
 import type { Guild, GuildMember } from 'discord.js';
 import { modLog } from '../bot/modlog.js';
-import { resolveRole, resolveTextChannel } from '../bot/resolve.js';
+import { allMembers, resolveRole, resolveTextChannel } from '../bot/resolve.js';
 import { game } from '../config/game.js';
 import { logger } from '../util/logger.js';
 
@@ -43,7 +43,7 @@ export async function syncAlphaTesters(guild: Guild): Promise<void> {
     logger.warn('Alpha Tester or Verified role not found: run /setup-server. Skipping the Alpha Tester sync.');
     return;
   }
-  const members = await guild.members.fetch().catch(() => undefined);
+  const members = await allMembers(guild).catch(() => undefined);
   if (!members) return;
   let added = 0;
   for (const m of members.values()) {

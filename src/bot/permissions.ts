@@ -1,7 +1,7 @@
 import { PermissionFlagsBits, type Guild, type GuildMember } from 'discord.js';
 import { game } from '../config/game.js';
 import { logger } from '../util/logger.js';
-import { resolveRole } from './resolve.js';
+import { allMembers, resolveRole } from './resolve.js';
 
 export function isAdmin(member: GuildMember): boolean {
   return member.permissions.has(PermissionFlagsBits.Administrator);
@@ -29,8 +29,8 @@ export function isStaff(member: GuildMember): boolean {
  * Uses the member cache (kept up to date by the Server Members intent), loading it fully when needed.
  */
 export async function staffMemberIds(guild: Guild): Promise<Set<string>> {
-  if (guild.members.cache.size < guild.memberCount) await guild.members.fetch().catch(() => undefined);
-  return new Set(guild.members.cache.filter((m) => !m.user.bot && isStaff(m)).map((m) => m.id));
+  const members = await allMembers(guild).catch(() => guild.members.cache);
+  return new Set(members.filter((m) => !m.user.bot && isStaff(m)).map((m) => m.id));
 }
 
 let warnedNoVerifiedRole = false;

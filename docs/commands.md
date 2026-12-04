@@ -112,6 +112,21 @@ Works anywhere; only the member sees it, for every role. Lists the commands you 
 - Then set the forum tag (e.g. *Planned*, *Confirmed*, *Fixed*) so everyone sees what happened.
 - If a meme approval unlocks no card yet, the bot adds its own ♦️ to confirm the points. It reacts ⏳ when a card was earned but the daily/weekly limit holds it (one card per suit waits and is paid automatically at 00:00 UTC), and 🔥 when a meme earns viral points.
 
+## Staff: community stats
+
+Moderator, Team, Founder, Community Manager and admins. `/slash` answers are only visible to you; `!` versions only work in 📋│mod-log or 🔒│team-chat. What each number means: [community-stats.md](community-stats.md).
+
+| Command | Example | What it does |
+|---|---|---|
+| `/community-stats [days]` (`!cstats`) | `!cstats 30` | Members, joins/leaves, active members, messages, reactions, games, voice and Stage minutes, retention (next day, 7-day, 30-day, by invite), busiest days/hours/channels, most active members, Stage events. Default 7 days |
+| `/member-stats @user [days]` (`!mstats`) | `!mstats @Ana 30` | One member: join date and invite, last active, came back in week 2, messages, reactions given/received, games, voice and Stage (speaking/listening), busiest hours, latest sessions with times. Default 30 days |
+| `/top-active <type> [days]` | `!top-active voice 7` | Top 10 by `messages`, `reactions-given`, `reactions-received`, `commands`, `voice`, `stage` or `active-days` |
+| `/voice-log [days] [@user]` | `!voice-log 7 @Ana` | Latest voice and Stage sessions with date, start → end, minutes and speaking time |
+| `/stage-events [days]` | `!stage-events 30` | Each Stage: topic, start/end, people, peak at once, speakers, average stay |
+| `/stats-export [days] [comma\|semicolon]` | `/stats-export days:30` | CSV files: members, voice sessions, hourly activity, Stage events |
+
+The **weekly report** is posted automatically every Monday at 10:00 UTC in 📋│mod-log (`stats.weeklyReport` in `game.yml`).
+
 ## Admins
 
 | Command | Notes |

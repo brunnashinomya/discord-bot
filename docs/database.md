@@ -25,9 +25,13 @@ The bot uses **Prisma** (ORM) with **SQLite by default**. The same code also run
 | `ActivityFingerprint` | **Hash** of recent messages (to skip repeats). Not the text | No |
 | `Season`, `SeasonSnapshot` | Seasons and Hall of Fame | No |
 | `VerificationToken` | One-time links (15 min) | No |
-| `GuildSetting` | Custom rules text | No |
+| `GuildSetting` | Custom rules text, stats start date, last weekly report | No |
+| `MemberJoin` | Join/leave dates and the invite used (community stats) | Activity data |
+| `ActivityHour` | Per member, channel and hour: **counts** of messages, reactions given/received, commands | Activity data (no text) |
+| `VoiceSession` | Voice/Stage stays: channel, start and end time, speaking minutes | Activity data |
+| `StageEvent` | Stages started: topic, start and end | No |
 
-Message content is **never stored**. Only a short hash is kept, and only for the last 20 counted messages per member.
+Message content is **never stored**. Only a short hash is kept, and only for the last 20 counted messages per member. Community stats keep **counts** only (see [community-stats.md](community-stats.md)): staff-only commands, exports logged in `#mod-log`.
 
 ## What to ask the company (PostgreSQL)
 

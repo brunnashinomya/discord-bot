@@ -14,6 +14,8 @@ You do this once. It takes about 10 minutes.
    - Optionally turn off **Public Bot** so only you can invite it.
 
 > Bots in fewer than 100 servers can use privileged intents without Discord's review.
+>
+> Community stats also use the **voice states** and **invites** intents. They are not privileged: nothing to turn on.
 
 ## 2. Invite the bot
 
@@ -32,6 +34,7 @@ You do this once. It takes about 10 minutes.
 | Create Private Threads, Send Messages in Threads, Manage Threads | Support tickets (private threads), closing tickets, letting the team see every ticket |
 | Connect, Speak | Lets `/setup-server` set permissions on voice channels (🔊│lounge, private areas) |
 | Moderate Members, Manage Nicknames, Mention @everyone/All Roles | Only so `/setup-server` can give these to the **Moderator** role |
+| Manage Server | Community stats: reading the invite list to see **which invite** a new member used. Without it, stats work but invites show as *Unknown* |
 | Use External Emojis | Only if you configure custom emojis |
 
 Open the generated URL, pick your server, authorize.

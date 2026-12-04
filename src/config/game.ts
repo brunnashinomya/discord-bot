@@ -128,6 +128,29 @@ export const GameConfigSchema = z.object({
   reset: z.object({
     adminOnly: z.boolean().default(false),
   }),
+  /** Community stats: activity, retention, /community-stats and the weekly report (docs/community-stats.md). */
+  stats: z
+    .object({
+      /** false = nothing is recorded and no report is posted. */
+      enabled: z.boolean().default(true),
+      /** Messages in these channels (and their threads) are not counted. */
+      excludedChannels: refList,
+      /** Leave staff (Moderator, Team, Founder, Community Manager, admins) out of every number. */
+      excludeStaff: z.boolean().default(true),
+      /** Invite code → readable name in the reports, e.g. { "aB3dE9": "X bio" }. */
+      inviteLabels: z.record(z.string(), z.string()).default({}),
+      weeklyReport: z
+        .object({
+          enabled: z.boolean().default(true),
+          /** Channel for the report. "" = channels.modLog. */
+          channel: z.string().default(''),
+          day: z.enum(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']).default('monday'),
+          /** Hour (0–23) in `timezone`. */
+          hour: z.number().int().min(0).max(23).default(10),
+        })
+        .prefault({}),
+    })
+    .prefault({}),
 });
 
 export type GameConfig = z.infer<typeof GameConfigSchema>;

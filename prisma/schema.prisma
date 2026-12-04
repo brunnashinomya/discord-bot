@@ -259,3 +259,77 @@ model AllTimeCardSeen {
 
   @@id([memberId, cardId])
 }
+
+// ---------------------------------------------------------------------------------------------
+// Community stats (staff-only commands and the weekly report). See docs/community-stats.md.
+// Message text is never stored, only counts.
+// ---------------------------------------------------------------------------------------------
+
+/// One row per time a member joins the server (a rejoin adds a new row). Used for retention.
+model MemberJoin {
+  id         Int       @id @default(autoincrement())
+  memberId   String
+  joinedAt   DateTime
+  /// Invite code used to join ("vanity" = the custom server URL). Null when unknown.
+  inviteCode String?
+  inviterId  String?
+  leftAt     DateTime?
+  /// true = created at startup from Discord's join date (joined before tracking started, invite unknown).
+  backfilled Boolean   @default(false)
+
+  @@index([memberId])
+  @@index([joinedAt])
+}
+
+/// What a member did in one channel during one hour (game.yml `timezone`). Threads count for their parent channel.
+model ActivityHour {
+  memberId          String
+  channelId         String
+  /// "YYYY-MM-DD"
+  dayKey            String
+  /// 0–23
+  hour              Int
+  messages          Int    @default(0)
+  /// Reactions this member added (to other people's or their own messages).
+  reactionsGiven    Int    @default(0)
+  /// Reactions other members added to this member's messages (does not make the member "active").
+  reactionsReceived Int    @default(0)
+  /// Slash/! commands, game buttons and forms.
+  commands          Int    @default(0)
+
+  @@id([memberId, channelId, dayKey, hour])
+  @@index([dayKey])
+}
+
+/// One stay in a voice or Stage channel. Open sessions are saved every few minutes, so a crash loses little.
+model VoiceSession {
+  id              Int      @id @default(autoincrement())
+  memberId        String
+  channelId       String
+  /// VOICE | STAGE
+  kind            String
+  startedAt       DateTime
+  /// Last moment we know the member was there (updated while the session is open).
+  endedAt         DateTime
+  minutes         Int      @default(0)
+  /// Stage only: minutes as a speaker (the rest is listening).
+  speakingMinutes Int      @default(0)
+  open            Boolean  @default(true)
+
+  @@index([startedAt])
+  @@index([memberId])
+  @@index([open])
+}
+
+/// A Stage that was started (Discord "stage instance"), with its topic.
+model StageEvent {
+  id         Int       @id @default(autoincrement())
+  /// Discord stage instance id.
+  instanceId String    @unique
+  channelId  String
+  topic      String
+  startedAt  DateTime
+  endedAt    DateTime?
+
+  @@index([startedAt])
+}

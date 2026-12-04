@@ -18,7 +18,7 @@ import {
 } from 'discord.js';
 import { game } from '../config/game.js';
 import { logger } from '../util/logger.js';
-import { isAdmin, isModerator } from './permissions.js';
+import { isAdmin, isModerator, isStaff } from './permissions.js';
 import { resolveMember } from './resolve.js';
 
 export type OptionType = 'string' | 'integer' | 'user' | 'text';
@@ -34,7 +34,8 @@ export interface OptionSpec {
   max?: number;
 }
 
-export type Access = 'everyone' | 'moderator' | 'admin';
+/** staff = Moderator, Team, Founder, Community Manager or admins (see isStaff). */
+export type Access = 'everyone' | 'staff' | 'moderator' | 'admin';
 export type Reply = string | BaseMessageOptions;
 export interface ReplyOptions {
   ephemeral?: boolean;
@@ -67,7 +68,7 @@ export interface Command {
   description: string;
   /** Shown in !help, e.g. "!give-card <@user> [card]" */
   usage?: string;
-  category: 'cards' | 'leaderboards' | 'player' | 'casino' | 'moderation' | 'info';
+  category: 'cards' | 'leaderboards' | 'player' | 'casino' | 'moderation' | 'stats' | 'info';
   options?: OptionSpec[];
   access?: Access;
   /** Only available as /slash (e.g. commands that open a modal). */
@@ -86,6 +87,7 @@ const toPayload = (p: Reply): BaseMessageOptions => ({
 function hasAccess(member: GuildMember, access: Access = 'everyone'): boolean {
   if (access === 'admin') return isAdmin(member);
   if (access === 'moderator') return isModerator(member);
+  if (access === 'staff') return isStaff(member);
   return true;
 }
 
@@ -282,6 +284,9 @@ export function buildSlashJson(cmd: Command): RESTPostAPIChatInputApplicationCom
   // Moderator commands are hidden from regular members by default; server admins can change
   // who sees them in Server Settings > Integrations. The bot still checks isModerator().
   if (cmd.access === 'moderator') b.setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages);
+  // Staff commands too; allow the Team, Founder and Community Manager roles in Server Settings > Integrations
+  // if they don't have Manage Messages. The bot still checks isStaff().
+  if (cmd.access === 'staff') b.setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages);
   const specs = [...(cmd.options ?? [])].sort((a, z) => Number(!!z.required) - Number(!!a.required));
   for (const o of specs) {
     const desc = o.description.slice(0, 100);

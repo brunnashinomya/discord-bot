@@ -53,6 +53,11 @@ Channels and roles accept a **name** (as shown in Discord, without `#`) or an **
 | `staffPicks.*` | see [economy.md](economy.md#-staff-picks-great-posts-in-community-channels) | Staff ♣️ = one ♣ card, ♦️ = a meme approval's ♦ points, within each suit's limits. `channels`: where picks work (general, big-wins, giveaways-and-events, lounge voice chat); `[]` = every channel except `excludedChannels` |
 | `spades.*` | see [economy.md](economy.md#-spades-arcade-mini-games) | Arcade mini-games |
 | `reset.adminOnly` | `false` | `true` = only Administrators can `!reset-cards` |
+| `stats.enabled` | `true` | Community stats (see [community-stats.md](community-stats.md)). `false` = nothing recorded, no report |
+| `stats.excludedChannels` | team-chat, mod-log | Messages in these channels are not counted |
+| `stats.excludeStaff` | `true` | Leave staff out of the community numbers (`/member-stats` still works for them) |
+| `stats.inviteLabels` | `{}` | Names for invite codes in the reports, e.g. `aB3dE9: "X bio"`; `vanity` = custom URL |
+| `stats.weeklyReport.*` | `enabled: true`, `channel: ""`, `day: monday`, `hour: 10` | Weekly report: `channel: ""` = mod-log; `hour` in `timezone` |
 
 **Brand images** live in `assets/brand/`: `flush-f-white.png` (the white Flush "F", transparent background) is used on the card backs, the roulette wheel and the tails side of the coin; `fox-mascot.png` is the heads side of the coin. Replace a file with another of the same name to change the art (restart the bot). If a file is missing, the images fall back to the plain design. Brand red: `#EC001F`.
 

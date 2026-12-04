@@ -55,11 +55,18 @@ src/
     cardArt.ts             vector card faces, suits, felt background
     collectionImage.ts     the !cards image
     singleCard.ts          drop / reward images
+  stats/                   community stats (staff only, docs/community-stats.md)
+    tracker.ts             records joins/leaves, hourly activity, voice/Stage sessions, Stage events
+    invites.ts             invite use counts → which invite a new member used
+    sync.ts                start-up: tracking start date, members already in the server, members who left
+    metrics.ts             pure math: retention, activity totals, time patterns, Stage attendance
+    report.ts              loads data → community / member / top / voice-log / Stage reports
+    embeds.ts              report embeds;  export.ts  CSV export;  schedule.ts  weekly report
   util/                    logger, time zones, crypto RNG, emoji matching
 prisma/schema.prisma       data model (see database.md)
 config/game.yml            tunables, channel and role names;  config/cards-rules.md  rules template
 config/server-layout.yml   server structure for /setup-server
-tests/                     vitest: evaluator vs brute force, DB flows, economy, games odds, CSV, Turnstile page, server layout + permissions
+tests/                     vitest: evaluator vs brute force, DB flows, economy, games odds, CSV, Turnstile page, server layout + permissions, community stats
 ```
 
 ## Key flows

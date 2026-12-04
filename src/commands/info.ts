@@ -32,6 +32,7 @@ const CATEGORY_TITLE: Record<Command['category'], string> = {
   casino: '🎰 Arcade · "play money" (♠ spades)',
   info: 'ℹ️ Info',
   moderation: '🛡️ Moderators',
+  stats: '📊 Community stats (staff)',
 };
 
 /** Built lazily to avoid an import cycle with the command index. */
@@ -44,7 +45,9 @@ export function makeHelpCommand(all: () => Command[]): Command {
     async run(ctx) {
       const mod = isModerator(ctx.member);
       const admin = isAdmin(ctx.member);
-      const visible = all().filter((c) => c.access === undefined || c.access === 'everyone' || (c.access === 'moderator' ? mod : admin));
+      const staff = isStaff(ctx.member);
+      const can = { everyone: true, staff, moderator: mod, admin } as const;
+      const visible = all().filter((c) => can[c.access ?? 'everyone']);
       const embed = new EmbedBuilder()
         .setColor(0xf2c14e)
         .setTitle('🎰 Card Casino commands')

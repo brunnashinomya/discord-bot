@@ -57,6 +57,7 @@ With Docker instead: `docker compose up -d --build` (see [docs/hosting.md](docs/
 | `/cards-rules-edit` · `!cards-rules-reset` | moderators | Customize the rules text |
 | `/setup-server` | admins | Builds the whole server: roles, channels, forums, permissions, panels |
 | `/post-text` | admins | Posts or updates the welcome, rules and responsible gaming texts from `config/texts/` |
+| `/community-stats` `/member-stats` `/top-active` `/voice-log` `/stage-events` `/stats-export` | staff | Activity, retention, voice and Stage time, busiest times, per member and combined (+ weekly report in mod-log) |
 
 Full reference: [docs/commands.md](docs/commands.md).
 
@@ -73,6 +74,7 @@ Full reference: [docs/commands.md](docs/commands.md).
 | [Card economy & math](docs/economy.md) | How cards are earned and how to tune the numbers |
 | [Configuration](docs/configuration.md) | `.env`, `config/game.yml` and `config/server-layout.yml` reference |
 | [Cards & poker hands](docs/cards.md) | 1–52 numbering, hand ranking |
+| [Community stats](docs/community-stats.md) | Activity, 7-day retention, voice/Stage, what each number means |
 | [Database](docs/database.md) | SQLite vs PostgreSQL, **what to ask the company**, privacy |
 | [Hosting](docs/hosting.md) | Docker, hosting options, backups, updates |
 | [Architecture](docs/architecture.md) | Code map and event flows |

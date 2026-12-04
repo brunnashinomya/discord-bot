@@ -4,6 +4,7 @@ import { currentSeason } from './cards/service.js';
 import { env, turnstileEnabled } from './config/env.js';
 import { loadGameConfig } from './config/game.js';
 import { db, initDb } from './db/prisma.js';
+import { flushVoiceSessions } from './stats/tracker.js';
 import { logger } from './util/logger.js';
 import { startVerificationServer } from './verification/turnstile/server.js';
 
@@ -21,6 +22,7 @@ async function main(): Promise<void> {
   const shutdown = async (signal: string) => {
     logger.info(`${signal} received, shutting down`);
     server?.close();
+    await flushVoiceSessions().catch(() => undefined);
     await client.destroy();
     await db().$disconnect();
     process.exit(0);
