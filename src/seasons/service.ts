@@ -13,19 +13,21 @@ export interface SeasonRow {
 
 /** Leaderboard order: best hand, then unique cards, then who got there first. */
 export function compareSeasonRows(a: SeasonRow, b: SeasonRow): number {
-  return (
-    b.bestHandScore - a.bestHandScore ||
-    b.uniqueCount - a.uniqueCount ||
-    a.achievedAt.getTime() - b.achievedAt.getTime()
-  );
+  return b.bestHandScore - a.bestHandScore || b.uniqueCount - a.uniqueCount || a.achievedAt.getTime() - b.achievedAt.getTime();
 }
 
-export async function seasonLeaderboard(limit: number, minUniqueCards: number): Promise<SeasonRow[]> {
+/** `exclude`: member ids left off the board (staff). */
+export async function seasonLeaderboard(
+  limit: number,
+  minUniqueCards: number,
+  exclude: ReadonlySet<string> = new Set(),
+): Promise<SeasonRow[]> {
   const rows = await db().memberStats.findMany({
     where: { uniqueCount: { gte: Math.max(minUniqueCards, 5) }, bestHandScore: { gt: 0 } },
     include: { member: true },
   });
   return rows
+    .filter((r) => !exclude.has(r.memberId))
     .map((r) => ({
       memberId: r.memberId,
       displayName: r.member.displayName,
@@ -70,8 +72,7 @@ export function rankAllTime(rows: RawAllTime[], sort: AllTimeSort, limit: number
     totalCards: r.totalCardsReceived,
     variety: r.distinctCardsEver,
     interactions: r.interactions,
-    achievedAt:
-      sort === 'cards' ? at(r.totalCardsAt) : sort === 'variety' ? at(r.distinctCardsAt) : at(r.interactionsAt),
+    achievedAt: sort === 'cards' ? at(r.totalCardsAt) : sort === 'variety' ? at(r.distinctCardsAt) : at(r.interactionsAt),
   }));
   const cmp: Record<AllTimeSort, (a: AllTimeRow, b: AllTimeRow) => number> = {
     cards: (a, b) => b.totalCards - a.totalCards || b.variety - a.variety || +a.achievedAt - +b.achievedAt,
@@ -81,13 +82,18 @@ export function rankAllTime(rows: RawAllTime[], sort: AllTimeSort, limit: number
   return mapped.sort(cmp[sort]).slice(0, limit);
 }
 
-export async function allTimeLeaderboard(sort: AllTimeSort, limit: number, minTotalCards: number) {
+export async function allTimeLeaderboard(
+  sort: AllTimeSort,
+  limit: number,
+  minTotalCards: number,
+  exclude: ReadonlySet<string> = new Set(),
+) {
   const rows = await db().allTimeStats.findMany({
     where: sort === 'interactions' ? { interactions: { gt: 0 } } : { totalCardsReceived: { gte: minTotalCards } },
     include: { member: true },
   });
   return rankAllTime(
-    rows.map((r) => ({ ...r, displayName: r.member.displayName })),
+    rows.filter((r) => !exclude.has(r.memberId)).map((r) => ({ ...r, displayName: r.member.displayName })),
     sort,
     limit,
   );
@@ -115,9 +121,15 @@ export async function resetPreview(memberId?: string) {
 /**
  * Closes the current season: stores the top N in SeasonSnapshot (Hall of Fame), opens the next
  * season and clears every season collection. All-time stats and the card history are kept.
+ * `exclude`: member ids kept out of the Hall of Fame (staff).
  */
-export async function resetSeason(byModId: string, snapshotSize: number, minUniqueCards: number): Promise<ResetSummary> {
-  const snapshot = await seasonLeaderboard(snapshotSize, minUniqueCards);
+export async function resetSeason(
+  byModId: string,
+  snapshotSize: number,
+  minUniqueCards: number,
+  exclude: ReadonlySet<string> = new Set(),
+): Promise<ResetSummary> {
+  const snapshot = await seasonLeaderboard(snapshotSize, minUniqueCards, exclude);
   return db().$transaction(async (tx) => {
     const season = await currentSeason(tx);
     const cards = await tx.cardOwnership.aggregate({ _sum: { count: true } });

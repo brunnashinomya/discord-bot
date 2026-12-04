@@ -1,4 +1,4 @@
-import { PermissionFlagsBits, type GuildMember } from 'discord.js';
+import { PermissionFlagsBits, type Guild, type GuildMember } from 'discord.js';
 import { game } from '../config/game.js';
 import { logger } from '../util/logger.js';
 import { resolveRole } from './resolve.js';
@@ -14,11 +14,23 @@ export function isModerator(member: GuildMember): boolean {
   return !!role && member.roles.cache.has(role.id);
 }
 
-/** Staff = a moderator (see isModerator) or a member of the Team role. */
+/** Staff = a moderator (see isModerator), or a member of the Team, Founder or Community Manager role. */
 export function isStaff(member: GuildMember): boolean {
   if (isModerator(member)) return true;
-  const team = resolveRole(member.guild, game().roles.team);
-  return !!team && member.roles.cache.has(team.id);
+  const { team, founder, communityManager } = game().roles;
+  return [team, founder, communityManager].some((ref) => {
+    const role = resolveRole(member.guild, ref);
+    return !!role && member.roles.cache.has(role.id);
+  });
+}
+
+/**
+ * Ids of every staff member (see isStaff), to keep them off the leaderboards and the Hall of Fame.
+ * Uses the member cache (kept up to date by the Server Members intent), loading it fully when needed.
+ */
+export async function staffMemberIds(guild: Guild): Promise<Set<string>> {
+  if (guild.members.cache.size < guild.memberCount) await guild.members.fetch().catch(() => undefined);
+  return new Set(guild.members.cache.filter((m) => !m.user.bot && isStaff(m)).map((m) => m.id));
 }
 
 let warnedNoVerifiedRole = false;

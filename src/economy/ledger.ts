@@ -19,6 +19,21 @@ export interface Caps {
   maxCardsPerWeek?: number;
 }
 
+/** The card limits of a suit, the same whatever channel or reason the points come from. */
+export function suitCaps(suit: Suit): Caps {
+  const cfg = game();
+  switch (suit) {
+    case 'hearts':
+      return { pointsPerCard: cfg.hearts.pointsPerCard, maxCardsPerDay: cfg.hearts.maxCardsPerDay };
+    case 'diamonds':
+      return { pointsPerCard: cfg.diamonds.pointsPerCard, maxCardsPerDay: cfg.diamonds.maxCardsPerDay };
+    case 'clubs':
+      return { pointsPerCard: 1, maxCardsPerWeek: cfg.clubs.maxCardsPerWeek };
+    case 'spades':
+      return { pointsPerCard: cfg.spades.pointsPerCard, maxCardsPerDay: cfg.spades.maxCardsPerDay };
+  }
+}
+
 export interface ApplyResult {
   state: LedgerState;
   cards: number;
@@ -28,8 +43,8 @@ export interface ApplyResult {
 
 /**
  * Pure point maths: adds points, converts every `pointsPerCard` into one card while the
- * daily/weekly caps allow it. While capped the balance is held at one card's worth, so it
- * is paid on the next day instead of bursting several cards at once.
+ * daily/weekly caps allow it. While capped the balance is held at one card's worth, so at most
+ * one card per suit waits (no stockpiling); it is paid when the cap resets (see payHeldCards).
  */
 export function applyPoints(prev: LedgerState, add: number, caps: Caps, today: string, thisWeek: string): ApplyResult {
   const state: LedgerState = {
@@ -70,7 +85,8 @@ export interface AwardResult {
 }
 
 /** Adds suit points to a member and grants the cards they unlock (missing cards first). */
-export async function awardPoints(member: MemberIdentity, suit: Suit, points: number, caps: Caps): Promise<AwardResult> {
+export async function awardPoints(member: MemberIdentity, suit: Suit, points: number): Promise<AwardResult> {
+  const caps = suitCaps(suit);
   const now = new Date();
   const tz = game().timezone;
   const result = await db().$transaction(async (tx) => {

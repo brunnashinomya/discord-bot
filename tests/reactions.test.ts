@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../src/db/prisma.js';
+import { claimRewardSlot } from '../src/economy/approvals.js';
 import { claimReactionGiven } from '../src/economy/hearts.js';
 import { tiersToPay, viralKind } from '../src/economy/memeViral.js';
 import { setupTestDb } from './helpers/testDb.js';
@@ -73,5 +74,16 @@ describe('viral meme tiers', () => {
   it('uses one reward slot per tier', () => {
     expect(viralKind(0)).toBe('MEME_VIRAL_1');
     expect(viralKind(1)).toBe('MEME_VIRAL_2');
+  });
+});
+
+describe('staff picks (♦️ / ♣️ outside memes and feedback forums)', () => {
+  beforeEach(async () => {
+    await prisma.rewardedMessage.deleteMany({});
+  });
+
+  it('pays each post once, whichever staff member or suit reacts', async () => {
+    expect(await claimRewardSlot('p1', 'STAFF_PICK', 'author', 1)).toBe(true);
+    expect(await claimRewardSlot('p1', 'STAFF_PICK', 'author', 1)).toBe(false);
   });
 });

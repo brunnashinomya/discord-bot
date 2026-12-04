@@ -28,6 +28,20 @@ export function weekKey(date: Date, timeZone: string): string {
   return `${local.getUTCFullYear()}-W${String(week).padStart(2, '0')}`;
 }
 
+/** Milliseconds from `date` until the next 00:00 in the given time zone. */
+export function msUntilNextDay(date: Date, timeZone: string): number {
+  const fmt = new Intl.DateTimeFormat('en-GB', {
+    timeZone,
+    hourCycle: 'h23',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+  const p = Object.fromEntries(fmt.formatToParts(date).map((x) => [x.type, Number(x.value)]));
+  const elapsed = ((p.hour ?? 0) * 3600 + (p.minute ?? 0) * 60 + (p.second ?? 0)) * 1000 + date.getMilliseconds();
+  return 86_400_000 - elapsed;
+}
+
 /** Discord timestamp markup: shows in each viewer's local time. */
 export function discordTime(date: Date, style: 't' | 'T' | 'd' | 'D' | 'f' | 'F' | 'R' = 'f'): string {
   return `<t:${Math.floor(date.getTime() / 1000)}:${style}>`;

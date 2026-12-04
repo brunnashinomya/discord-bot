@@ -47,7 +47,8 @@ Top to bottom, which is also the order `/setup-server` creates them in:
 | Role | For | How they get it | What it gives |
 |---|---|---|---|
 | **Founder** | Founders | Manual | Administrator. Turn it on by hand if the bot cannot (see report) |
-| **Moderator** | Team members who moderate | Manual | Manage messages/threads, timeouts, nicknames, @mention roles. The bot's mod commands and ♦️/♣️ approvals. 📋│mod-log |
+| **Moderator** | Team members who moderate | Manual | Manage messages/threads, timeouts, nicknames, @mention roles. The bot's mod commands and ♦️/♣️ approvals (Founder, Community Manager and Team can approve too). 📋│mod-log |
+| **Community Manager** | Community managers | Manual | Counts as staff: ♦️/♣️ approvals and staff picks |
 | **Team** | All employees: the "official" badge | Manual | Post in read-only channels, 🔒│team-chat, VIP and creator areas |
 | **Creator** | Streamers and creators (later) | Manual | 🎥│creator-hub |
 | **VIP** | VIP players on Flush.io | Manual (see below) | 💎│vip-lounge |
@@ -55,7 +56,7 @@ Top to bottom, which is also the order `/setup-server` creates them in:
 | **Player** | Registered the email of their Flush.io account | Bot, from 🎁│rewards-signup | No extra channels: it marks who can receive rewards |
 | **Verified** | Passed the captcha | Bot / Captcha.bot | Every public channel |
 
-- **Founder, Moderator, Team, Creator and VIP** are shown separately in the member list.
+- **Founder, Moderator, Community Manager, Team, Creator and VIP** are shown separately in the member list.
 - **Team** has its own colour so members can recognise real staff. Anyone else claiming to be staff is a scammer.
 - Moderators can also be Team members: give both roles.
 

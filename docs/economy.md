@@ -68,14 +68,14 @@ days to finish the ♥ suit ≈ 13 × T ÷ (points per day)
 
 Two independent ways to earn ♦ points on a meme in `#memes`:
 
-- **Approval:** a staff member (moderator or Team) reacts **♦️** → **1 pt** to the author, once per message no matter how many staff react.
+- **Approval:** a staff member (Moderator, Team, Founder or Community Manager) reacts **♦️** → **1 pt** to the author, once per message no matter how many staff react.
 - **Viral tiers (`viralTiers: [5, 10]`):** when **5** distinct members have reacted → **+1 pt**; at **10** → **+1 pt** more. Each tier pays once.
 
 They don't depend on each other, and the order doesn't matter: a meme posted while the team is offline can go viral first and be approved later (or never). A meme with an approval and 10+ reactors earns **1 + 1 + 1 = 3 pts = a whole ♦ card**.
 
-**Distinct members** means different people: one person with five emoji counts once. Only **verified** members count, never the author or bots. A staff member's ♦️ approval is not counted as a like (a regular member who reacts ♦️ is). Reactions count for 7 days after the meme is posted. When a tier pays but no card is unlocked yet, the bot reacts 🔥 on the meme. In every suit, ⏳ means a card was earned but a daily/weekly limit holds it until tomorrow (next week for ♣). When a staff member approves a meme and no card is unlocked yet, the bot adds its own ♦️ to confirm the points were counted. Both emoji are explained in `!cards-rules`.
+**Distinct members** means different people: one person with five emoji counts once. Only **verified** members count, never the author or bots. A staff member's ♦️ approval is not counted as a like (a regular member who reacts ♦️ is). Reactions count for 7 days after the meme is posted. When a tier pays but no card is unlocked yet, the bot reacts 🔥 on the meme. In every suit, ⏳ means a card was earned but a daily/weekly limit holds it: one card per suit waits and is paid **automatically** when the limit resets (see [Held cards](#held-cards)). When a staff member approves a meme and no card is unlocked yet, the bot adds its own ♦️ to confirm the points were counted. Both emoji are explained in `!cards-rules`.
 
-- **`pointsPerCard: 3`, `maxCardsPerDay: 1`**
+- **`pointsPerCard: 3`, `maxCardsPerDay: 1`** (memes and ♦ staff picks together)
 
 So about **3 approved memes = 1 diamond**, or one approved meme that really goes viral. The full ♦ suit ≈ 13 viral memes or ≈ 39 plain approvals (≈ 2–3 months at 3–4 good memes a week).
 
@@ -83,11 +83,37 @@ Want it faster? Set `pointsPerCard: 2`. As the server grows, raise the tiers (e.
 
 ## ♣ Clubs: suggestions and bug reports
 
-- A staff member (moderator or Team) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → **a ♣ card right away**. A bug found is worth as much as a good idea.
+- A staff member (Moderator, Team, Founder or Community Manager) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → **a ♣ card right away**. A bug found is worth as much as a good idea.
 - Each post pays once. Reacting on a reply inside a post also works, e.g. a member who added the steps to reproduce a bug.
-- `maxCardsPerWeek: 3` (suggestions and bug reports together): approvals beyond that are held (⏳) and paid the next week.
+- `maxCardsPerWeek: 3` (suggestions, bug reports and ♣ staff picks together): one more approval waits (⏳) and is paid automatically on Monday 00:00 UTC; approvals beyond that one are lost (the post still counts as paid).
 
 The full ♣ suit takes ≥ 5 weeks for a very helpful member, which encourages quality over quantity.
+
+## ⭐ Staff picks: great posts in community channels
+
+- Only in the **public community channels** in `staffPicks.channels`: 💬│general, 🏆│big-wins, 🎉│giveaways-and-events and **🔊│lounge** (the voice channel's text chat, for questions and answers during live sessions). VIP, creator and staff areas are left out on purpose, the same as for ♥.
+- Voice is rewarded through its **text chat** only: a pick is a reaction on a written message, so talking itself can't be picked. A new public voice or stage channel must be added to `staffPicks.channels` (and `hearts.channels`) to count.
+- **The same reaction is worth the same everywhere:**
+  - **♣️** on a helpful post → **one ♣ card** (like an approved suggestion or bug report).
+  - **♦️** on a fun post → **1 ♦ pt** (`diamonds.pointsPerApproval`, like an approved meme). If no card is unlocked yet, the bot adds its own ♦️ to confirm the point.
+  
+  A whole ♦ card per pick would be worth three times a meme approval: members would post memes in general, and the ♦ suit (meant to be the slowest, 2–3 months) could be finished in two weeks.
+- One pick per post, whichever staff member or emoji comes first. No self-picks, no bot posts, and **staff never receive picks**.
+- In the suit channels the usual rules apply. A ♣️ in memes or ♦️ in the forums does nothing.
+- A pick counts towards **that suit's limits**: ♦ picks share `diamonds.maxCardsPerDay` (1) with memes; ♣ picks share `clubs.maxCardsPerWeek` (3) with suggestions and bug reports. Over a limit the bot reacts ⏳: one card per suit waits and is paid automatically at the reset; anything beyond that is lost (the post still counts as paid).
+
+## Held cards
+
+When a member earns a card while a daily or weekly limit is reached, the bot reacts ⏳ (or says so in the game reply).
+
+- **At most one card per suit waits.** Points beyond one card's worth are not kept, so nobody can stockpile: 5 ♣ approvals in one week = 3 cards that week, 1 waiting, 1 lost.
+- The waiting card is paid **automatically** at **00:00** in `timezone` (UTC): the next day for daily limits, Monday for ♣'s weekly limit. It is announced like any other reward; the member does not have to earn anything else.
+- The bot also checks once when it starts, in case it was offline at midnight.
+- A member who left the server keeps their waiting card; it is paid if they come back.
+
+## Staff and the leaderboards
+
+Staff (Moderator, Team, Founder, Community Manager, or anyone with Administrator or Manage Server) can collect cards like everyone else, but they are **not ranked**: they are left off `!cards-table`, `!cards-alltime` and the Hall of Fame saved by `!reset-cards`. The check uses their roles at that moment, so someone who leaves the team appears again. They also never receive staff picks.
 
 ## ♠ Spades: arcade mini-games
 

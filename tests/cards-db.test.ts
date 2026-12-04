@@ -4,6 +4,7 @@ import { currentSeason, grantCard, pickRewardCard, recordInteraction } from '../
 import { cardIdsOfSuit, parseCardRef } from '../src/cards/deck.js';
 import type { Db } from '../src/db/prisma.js';
 import { awardPoints } from '../src/economy/ledger.js';
+import { membersWithPayableCards } from '../src/economy/heldCards.js';
 import { buildPlayersCsv } from '../src/export/csv.js';
 import { allTimeLeaderboard, resetMember, resetSeason, seasonLeaderboard } from '../src/seasons/service.js';
 import { member, setupTestDb } from './helpers/testDb.js';
@@ -97,7 +98,14 @@ describe('drops', () => {
   it('cannot claim an expired drop', async () => {
     const season = await currentSeason();
     const drop = await prisma.drop.create({
-      data: { seasonId: season.id, channelId: 'c', messageId: 'm2', cardId: 1, spawnedBy: 'AUTO', expiresAt: new Date(Date.now() - 1) },
+      data: {
+        seasonId: season.id,
+        channelId: 'c',
+        messageId: 'm2',
+        cardId: 1,
+        spawnedBy: 'AUTO',
+        expiresAt: new Date(Date.now() - 1),
+      },
     });
     expect(await claimDropAtomic(drop.id, 'u1')).toBe(false);
   });
@@ -114,6 +122,15 @@ describe('leaderboards', () => {
     expect(rows.map((r) => r.memberId)).toEqual(['c', 'd', 'b', 'a']);
   });
 
+  it('leaves staff off the season and all-time boards', async () => {
+    await give('member', '2S', '2H', '7D', '9C', 'JC');
+    await give('staff', '3S', '3H', '3D', '9D', 'JD');
+    const staff = new Set(['staff']);
+    expect((await seasonLeaderboard(20, 5, staff)).map((r) => r.memberId)).toEqual(['member']);
+    expect((await allTimeLeaderboard('cards', 20, 5, staff)).map((r) => r.memberId)).not.toContain('staff');
+    expect((await allTimeLeaderboard('cards', 20, 5)).map((r) => r.memberId)).toContain('staff');
+  });
+
   it('breaks exact ties by the earliest time', async () => {
     await give('late', '2S', '2H', '7D', '9C', 'JC');
     await prisma.memberStats.update({ where: { memberId: 'late' }, data: { uniqueCountAt: new Date('2030-01-02') } });
@@ -125,6 +142,13 @@ describe('leaderboards', () => {
 });
 
 describe('season reset', () => {
+  it('keeps staff out of the Hall of Fame', async () => {
+    await give('fan', '2S', '2H', '7D', '9C', 'JC');
+    await give('boss', 'AS', 'KS', 'QS', 'JS', '10S');
+    const summary = await resetSeason('mod', 20, 5, new Set(['boss']));
+    expect(summary.snapshot.map((r) => r.memberId)).toEqual(['fan']);
+  });
+
   it('clears season data, keeps all-time data and writes the Hall of Fame', async () => {
     await give('1', 'AS', 'KS', 'QS', 'JS', '10S', 'AS');
     await recordInteraction(member('1'), 'dropsClaimed');
@@ -179,24 +203,35 @@ describe('season reset', () => {
 
 describe('economy (database)', () => {
   it('awards suit cards when points reach the threshold, respecting the daily cap', async () => {
-    const caps = { pointsPerCard: 3, maxCardsPerDay: 1 };
-    let res = await awardPoints(member('z'), 'diamonds', 2, caps);
+    // game.yml: ♦ 3 pts per card, 1 per day; over the limit one card's worth (3 pts) waits.
+    let res = await awardPoints(member('z'), 'diamonds', 2);
     expect(res.granted).toHaveLength(0);
-    res = await awardPoints(member('z'), 'diamonds', 2, caps);
+    res = await awardPoints(member('z'), 'diamonds', 2);
     expect(res.granted).toHaveLength(1);
     expect(res.granted[0]!.card.suit).toBe('diamonds');
-    res = await awardPoints(member('z'), 'diamonds', 10, caps);
+    res = await awardPoints(member('z'), 'diamonds', 10);
     expect(res.granted).toHaveLength(0);
     expect(res.capped).toBe(true);
     expect(res.balance).toBe(3);
+  });
+
+  it('finds held cards to pay automatically once the limit resets', async () => {
+    await awardPoints(member('h'), 'clubs', 5); // ♣: 3 per week, 1 held, 1 lost
+    expect(await membersWithPayableCards('clubs')).not.toContain('h');
+    const nextWeek = new Date(Date.now() + 7 * 86_400_000);
+    expect(await membersWithPayableCards('clubs', nextWeek)).toContain('h');
   });
 });
 
 describe('players CSV', () => {
   it('exports only registered members', async () => {
-    await prisma.member.create({ data: { id: '1', username: 'ana', displayName: 'Ana', email: 'ana@x.com', registeredAt: new Date() } });
+    await prisma.member.create({
+      data: { id: '1', username: 'ana', displayName: 'Ana', email: 'ana@x.com', registeredAt: new Date() },
+    });
     await prisma.member.create({ data: { id: '2', username: 'bob', displayName: '=HYPERLINK("x")' } });
-    await prisma.member.create({ data: { id: '3', username: 'eve', displayName: '=cmd', email: 'eve@x.com', registeredAt: new Date() } });
+    await prisma.member.create({
+      data: { id: '3', username: 'eve', displayName: '=cmd', email: 'eve@x.com', registeredAt: new Date() },
+    });
     const { csv, count } = await buildPlayersCsv();
     expect(count).toBe(2);
     expect(csv).toContain('ana@x.com');

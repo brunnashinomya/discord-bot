@@ -39,6 +39,7 @@ roles:
   moderator: Moderator
   team: Team                  # every employee: the "official" badge
   founder: Founder
+  communityManager: Community Manager   # counts as staff, like Moderator, Team and Founder
   creator: Creator
   vip: VIP
   alphaTester: Alpha Tester   # given to every verified member during alpha (see alphaTester below)
@@ -78,7 +79,8 @@ hearts:
   enabled: true
   # Only these channels (and threads/forum posts inside them) earn ♥. Staff, VIP and
   # creator channels are left out on purpose. Empty = every channel except excludedChannels.
-  channels: ["💬│general", "🏆│big-wins", "😂│memes", "🎉│giveaways-and-events", "🃏│cards", "💡│suggestions", "🐞│bug-reports"]
+  # 🔊│lounge = the text chat of the voice channel (live sessions with the audience).
+  channels: ["💬│general", "🏆│big-wins", "😂│memes", "🎉│giveaways-and-events", "🔊│lounge", "🃏│cards", "💡│suggestions", "🐞│bug-reports"]
   excludedChannels: []
   minChars: 20
   minWords: 4
@@ -108,13 +110,24 @@ diamonds:
   viralTiers: [5, 10]
   pointsPerViralTier: 1
   pointsPerCard: 3
-  maxCardsPerDay: 1
+  maxCardsPerDay: 1        # memes and ♦ staff picks together
 
-# ♣ Clubs: suggestions / bug reports approved by staff (moderator or Team)
+# ♣ Clubs: suggestions / bug reports approved by staff (Moderator, Team, Founder, Community Manager)
 clubs:
   enabled: true
   approveEmoji: "♣️"
-  maxCardsPerWeek: 3
+  maxCardsPerWeek: 3       # suggestions, bug reports and staff picks together
+
+# Staff picks: in the public community channels below, a staff member (Moderator, Team, Founder,
+# Community Manager) reacts on a member's post. Same value as in the suit's own channel:
+#   ♦️ = diamonds.pointsPerApproval ♦ points (like an approved meme)   ♣️ = one ♣ card
+# Once per post, within that suit's limits (diamonds / clubs above). Staff never receive picks.
+# Only public channels: VIP, creator and staff areas are left out on purpose (same as hearts).
+# Voice channels count through their text chat; add new public voice/stage channels here and in hearts.
+staffPicks:
+  enabled: true
+  channels: ["💬│general", "🏆│big-wins", "🎉│giveaways-and-events", "🔊│lounge"]   # lounge = voice text chat (live sessions)
+  excludedChannels: []
 
 # ♠ Spades: casino mini-games (play money only)
 spades:

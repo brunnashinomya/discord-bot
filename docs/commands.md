@@ -39,7 +39,7 @@ Works only in **🃏│cards** (Team and moderators can use it anywhere).
 2. **Number of different cards**
 3. **Who reached it first**
 
-Each row shows the exact date and time (with seconds) in the viewer's time zone. Members need **at least 5 cards** to appear.
+Each row shows the exact date and time (with seconds) in the viewer's time zone. Members need **at least 5 cards** to appear. **Staff are not ranked** (here, in `!cards-alltime` and in the Hall of Fame).
 
 ### `!cards-alltime [cards|variety|interactions]` (alias `!alltime`)
 🃏│cards only. All-time top 20. **Never reset**, not even by `!reset-cards`. Every row shows all three numbers; the argument picks the sort:
@@ -98,7 +98,7 @@ Works anywhere; only the member sees it, for every role. Lists the commands you 
 | `!give-card <user> [card]` | `!give-card @Ana` · `!give-card @Ana 34` · `!give-card @Ana Q♥` · `!give-card @Ana 10d` | No card = random. Logged in 📋│mod-log |
 | `!drop-card [card]` | `!drop-card` · `!drop-card AS` | Drops in the current channel; first 🃏 reaction wins; expires after 10 min |
 | `/export-players [separator]` | `/export-players separator:semicolon` | CSV: discord_id, username, display_name, email, registered_at, season cards, best hand, all-time cards. `!export-players` only works inside 📋│mod-log. Use `semicolon` for Excel in Portuguese/Spanish/French/German |
-| `!reset-cards` | | **Ends the season for everyone**: saves the top 20 to the Hall of Fame, clears every collection, starts Season N+1. Shows a warning with a **Confirm** button only you can press (60 s) |
+| `!reset-cards` | | **Ends the season for everyone**: saves the top 20 (staff excluded) to the Hall of Fame, clears every collection, starts Season N+1. Shows a warning with a **Confirm** button only you can press (60 s) |
 | `!reset-cards <user>` | `!reset-cards @Ana` | Clears only that member's season collection (no new season) |
 | `!economy-stats [days]` | `!economy-stats 30` | Median/p90 daily ♥ points and suggested thresholds |
 | `/cards-rules-edit` | | Opens an editor prefilled with the current text. `!cards-rules-edit <text>` also works. Placeholders like `{hearts.pointsPerCard}` are filled automatically. The pinned copy in 🃏│cards updates too |
@@ -106,10 +106,11 @@ Works anywhere; only the member sees it, for every role. Lists the commands you 
 
 **Approving memes, suggestions and bug reports (no command):**
 
-- A staff member (moderator or Team) reacts **♦️** on a message in **😂│memes** → the author gets ♦ points.
-- A staff member (moderator or Team) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → the author gets a ♣ card right away.
+- A staff member (Moderator, Team, Founder or Community Manager) reacts **♦️** on a message in **😂│memes** → the author gets ♦ points.
+- A staff member (Moderator, Team, Founder or Community Manager) reacts **♣️** on a post in the **💡│suggestions** or **🐞│bug-reports** forum → the author gets a ♣ card right away.
+- **Staff pick:** in 💬│general, 🏆│big-wins, 🎉│giveaways-and-events and the 🔊│lounge voice chat (`staffPicks.channels`), a staff member reacts **♣️** → the author gets a ♣ card, or **♦️** → 1 ♦ point like an approved meme. Once per post, within each suit's limits. Staff never receive picks.
 - Then set the forum tag (e.g. *Planned*, *Confirmed*, *Fixed*) so everyone sees what happened.
-- If a meme approval unlocks no card yet, the bot adds its own ♦️ to confirm the points. It reacts ⏳ when a card was earned but the daily/weekly limit holds it (paid later), and 🔥 when a meme earns viral points.
+- If a meme approval unlocks no card yet, the bot adds its own ♦️ to confirm the points. It reacts ⏳ when a card was earned but the daily/weekly limit holds it (one card per suit waits and is paid automatically at 00:00 UTC), and 🔥 when a meme earns viral points.
 
 ## Admins
 

@@ -7,7 +7,7 @@ export type DropStatus = 'OPEN' | 'CLAIMED' | 'EXPIRED';
 export type DropSpawner = 'AUTO' | 'MOD';
 
 /** MEME_VIRAL_<n> = the n-th viral tier of a meme (see diamonds.viralTiers). */
-export type RewardKind = 'MEME' | `MEME_VIRAL_${number}` | 'SUGGESTION';
+export type RewardKind = 'MEME' | `MEME_VIRAL_${number}` | 'SUGGESTION' | 'STAFF_PICK';
 
 export const SOURCE_LABEL: Record<CardSource, string> = {
   DROP: 'card drop',

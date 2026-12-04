@@ -81,10 +81,7 @@ export async function onReactionForMemeViral(reaction: MessageReaction | Partial
   }
   if (points <= 0) return;
 
-  const res = await awardPoints(identity(author), 'diamonds', points, {
-    pointsPerCard: cfg.pointsPerCard,
-    maxCardsPerDay: cfg.maxCardsPerDay,
-  });
+  const res = await awardPoints(identity(author), 'diamonds', points);
   logger.info({ author: author.id, reactors, points }, 'Meme went viral');
   if (res.granted.length) await announceGrants(message.channel, author, res.granted, 'your meme went viral ♦🔥');
   else {

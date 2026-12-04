@@ -38,6 +38,7 @@ export const GameConfigSchema = z.object({
     moderator: ref.default('Moderator'),
     team: ref.default('Team'),
     founder: ref.default('Founder'),
+    communityManager: ref.default('Community Manager'),
     creator: ref.default('Creator'),
     vip: ref.default('VIP'),
     alphaTester: ref.default('Alpha Tester'),
@@ -105,6 +106,19 @@ export const GameConfigSchema = z.object({
     approveEmoji: z.string().default('♣️'),
     maxCardsPerWeek: z.number().int().min(0).default(3),
   }),
+  /**
+   * Staff picks: in other channels (not memes, suggestions or bug reports), a staff member reacts with
+   * diamonds.approveEmoji (= a meme approval's points) or clubs.approveEmoji (= one ♣ card), within that
+   * suit's own limits (diamonds.maxCardsPerDay, clubs.maxCardsPerWeek). Staff never receive them.
+   */
+  staffPicks: z
+    .object({
+      enabled: z.boolean().default(true),
+      /** Only these channels (and threads inside them). Empty = every channel except excludedChannels. */
+      channels: refList,
+      excludedChannels: refList,
+    })
+    .prefault({}),
   spades: z.object({
     enabled: z.boolean().default(true),
     playsPerDay: z.number().int().min(1).default(5),

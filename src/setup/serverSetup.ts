@@ -63,6 +63,7 @@ const ROLE_SPECS: RoleSpec[] = [
     hoist: true,
     perms: ['ManageMessages', 'ManageThreads', 'ModerateMembers', 'ManageNicknames', 'MentionEveryone'],
   },
+  { key: 'communityManager', color: 0x3ba55d, hoist: true, perms: [] },
   { key: 'team', color: 0x1abc9c, hoist: true, perms: [] },
   { key: 'creator', color: 0x9b59b6, hoist: true, perms: [] },
   { key: 'vip', color: 0xe91e63, hoist: true, perms: [] },
@@ -72,7 +73,7 @@ const ROLE_SPECS: RoleSpec[] = [
 ];
 
 /** Roles that can see the server once @everyone loses View Channels. */
-const SEES_SERVER: RoleKey[] = ['verified', 'moderator', 'team', 'founder'];
+const SEES_SERVER: RoleKey[] = ['verified', 'moderator', 'communityManager', 'team', 'founder'];
 const SEE_SERVER_PERMS: PermissionsString[] = [
   'ViewChannel',
   'ReadMessageHistory',
@@ -216,7 +217,8 @@ async function applyOverwrites(channel: GuildBasedChannel, overwrites: { id: str
 
 async function ensureCategory(ctx: Ctx, name: string, access: Access, formerly: string[] = []): Promise<string> {
   const overwrites = resolveOverwrites(ctx, access, 'category', false);
-  const isCategory = (c: GuildBasedChannel, n: string) => c.type === ChannelType.GuildCategory && normName(c.name) === normName(n);
+  const isCategory = (c: GuildBasedChannel, n: string) =>
+    c.type === ChannelType.GuildCategory && normName(c.name) === normName(n);
   let existing = ctx.guild.channels.cache.find((c) => isCategory(c, name));
   // Renamed in server-layout.yml: rename the old category instead of creating a second one.
   const old = existing ? undefined : ctx.guild.channels.cache.find((c) => formerly.some((n) => isCategory(c, n)));

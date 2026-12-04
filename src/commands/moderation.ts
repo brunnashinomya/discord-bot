@@ -12,7 +12,7 @@ import {
 } from 'discord.js';
 import { onComponent, UserError, type Command } from '../bot/commands.js';
 import { modLog } from '../bot/modlog.js';
-import { isAdmin, isModerator } from '../bot/permissions.js';
+import { isAdmin, isModerator, staffMemberIds } from '../bot/permissions.js';
 import { channelMatches, identity, resolveTextChannel } from '../bot/resolve.js';
 import { announceGrants } from '../cards/announce.js';
 import { ALL_CARD_IDS, card, parseCardRef } from '../cards/deck.js';
@@ -44,7 +44,10 @@ export const giveCardCommand: Command = {
     if (target.user.bot) throw new UserError('Bots cannot collect cards.');
     const ref = ctx.str('card');
     const cardId = ref ? parseCardRef(ref) : pick(ALL_CARD_IDS);
-    if (cardId === null) throw new UserError(`I don't know the card **${ref}**. Use a number 1–52 or a name like \`8d\` / \`Q♥\` (see \`!card-list\`).`);
+    if (cardId === null)
+      throw new UserError(
+        `I don't know the card **${ref}**. Use a number 1–52 or a name like \`8d\` / \`Q♥\` (see \`!card-list\`).`,
+      );
 
     const grant = await grantCard({ member: identity(target), cardId, source: 'MOD_GIVE', byModId: ctx.member.id });
     await announceGrants(ctx.channel, target, [grant], `a gift from ${ctx.member} 🎁`);
@@ -118,7 +121,11 @@ export const resetCardsCommand: Command = {
     const scope = target ? target.id : 'all';
     const embed = new EmbedBuilder()
       .setColor(0xed4245)
-      .setTitle(target ? `⚠️ Reset ${escapeMarkdown(target.displayName)}'s cards?` : `⚠️ Reset ALL cards and end Season ${preview.seasonNumber}?`)
+      .setTitle(
+        target
+          ? `⚠️ Reset ${escapeMarkdown(target.displayName)}'s cards?`
+          : `⚠️ Reset ALL cards and end Season ${preview.seasonNumber}?`,
+      )
       .setDescription(
         [
           target
@@ -130,7 +137,10 @@ export const resetCardsCommand: Command = {
         ].join('\n'),
       );
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setCustomId(`reset:confirm:${ctx.member.id}:${scope}:${expires}`).setLabel('Confirm reset').setStyle(ButtonStyle.Danger),
+      new ButtonBuilder()
+        .setCustomId(`reset:confirm:${ctx.member.id}:${scope}:${expires}`)
+        .setLabel('Confirm reset')
+        .setStyle(ButtonStyle.Danger),
       new ButtonBuilder().setCustomId(`reset:cancel:${ctx.member.id}`).setLabel('Cancel').setStyle(ButtonStyle.Secondary),
     );
     await ctx.reply({ embeds: [embed], components: [row] });
@@ -199,7 +209,10 @@ export const cardsRulesEditCommand: Command = {
     }
     await setRulesText(text);
     await refreshPinnedRules(ctx.guild);
-    await ctx.reply('✅ `!cards-rules` text updated (also the pinned copy in the cards channel). Use `!cards-rules-reset` to go back to the default.', { ephemeral: true });
+    await ctx.reply(
+      '✅ `!cards-rules` text updated (also the pinned copy in the cards channel). Use `!cards-rules-reset` to go back to the default.',
+      { ephemeral: true },
+    );
     await modLog(ctx.guild, `✏️ ${ctx.member} edited the cards rules text.`);
   },
 };
@@ -212,7 +225,9 @@ export const cardsRulesResetCommand: Command = {
   async run(ctx) {
     await resetRulesText();
     await refreshPinnedRules(ctx.guild);
-    await ctx.reply('✅ `!cards-rules` is back to the default text (config/cards-rules.md), pinned copy included.', { ephemeral: true });
+    await ctx.reply('✅ `!cards-rules` is back to the default text (config/cards-rules.md), pinned copy included.', {
+      ephemeral: true,
+    });
     await modLog(ctx.guild, `↩️ ${ctx.member} reset the cards rules text to default.`);
   },
 };
@@ -234,7 +249,11 @@ export const setupServerCommand: Command = {
     await ctx.defer(true);
     const report = await setupServer(ctx.guild, { lock: (ctx.str('lock') ?? 'yes') === 'yes' });
     await ctx.reply(
-      { embeds: [new EmbedBuilder().setColor(0x57f287).setTitle('🛠️ Server setup').setDescription(report.join('\n').slice(0, 4000))] },
+      {
+        embeds: [
+          new EmbedBuilder().setColor(0x57f287).setTitle('🛠️ Server setup').setDescription(report.join('\n').slice(0, 4000)),
+        ],
+      },
       { ephemeral: true },
     );
     await modLog(ctx.guild, `🛠️ ${ctx.member} ran the server setup.`);
@@ -280,24 +299,37 @@ export function registerModerationComponents(): void {
 
     if (scope && scope !== 'all') {
       const { cardsRemoved } = await resetMember(scope);
-      await interaction.editReply({ content: `🧹 Reset <@${scope}>: **${cardsRemoved}** card(s) removed.`, embeds: [], components: [] });
-      await modLog(interaction.guild, `🧹 ${interaction.member} reset <@${scope}>'s season cards (${cardsRemoved} removed).`, 0xed4245);
+      await interaction.editReply({
+        content: `🧹 Reset <@${scope}>: **${cardsRemoved}** card(s) removed.`,
+        embeds: [],
+        components: [],
+      });
+      await modLog(
+        interaction.guild,
+        `🧹 ${interaction.member} reset <@${scope}>'s season cards (${cardsRemoved} removed).`,
+        0xed4245,
+      );
       return;
     }
 
     const lb = game().leaderboard;
-    const summary = await resetSeason(interaction.user.id, lb.size, lb.minUniqueCards);
+    const summary = await resetSeason(interaction.user.id, lb.size, lb.minUniqueCards, await staffMemberIds(interaction.guild));
     await interaction.editReply({
       content: `🔄 **Season ${summary.closedSeason} ended.** ${summary.cardsRemoved} cards removed from ${summary.membersAffected} members. **Season ${summary.newSeason}** starts now!`,
       embeds: [],
       components: [],
     });
-    await modLog(interaction.guild, `🔄 ${interaction.member} reset all cards: Season ${summary.closedSeason} → ${summary.newSeason}.`, 0xed4245);
+    await modLog(
+      interaction.guild,
+      `🔄 ${interaction.member} reset all cards: Season ${summary.closedSeason} → ${summary.newSeason}.`,
+      0xed4245,
+    );
 
     const hof = resolveTextChannel(interaction.guild, game().channels.hallOfFame);
     if (hof) {
       const lines = summary.snapshot.map(
-        (r, i) => `${['🥇', '🥈', '🥉'][i] ?? `\`${i + 1}.\``} **${escapeMarkdown(r.displayName)}** · ${r.bestHandLabel} · ${r.uniqueCount}/52`,
+        (r, i) =>
+          `${['🥇', '🥈', '🥉'][i] ?? `\`${i + 1}.\``} **${escapeMarkdown(r.displayName)}** · ${r.bestHandLabel} · ${r.uniqueCount}/52`,
       );
       await hof
         .send({
@@ -319,7 +351,10 @@ export function registerModerationComponents(): void {
     if (!isModerator(interaction.member)) throw new UserError('Only moderators can edit the rules.');
     await setRulesText(interaction.fields.getTextInputValue('text'));
     await refreshPinnedRules(interaction.guild);
-    await interaction.reply({ content: '✅ `!cards-rules` text updated (also the pinned copy in the cards channel).', flags: MessageFlags.Ephemeral });
+    await interaction.reply({
+      content: '✅ `!cards-rules` text updated (also the pinned copy in the cards channel).',
+      flags: MessageFlags.Ephemeral,
+    });
     await modLog(interaction.guild, `✏️ ${interaction.member} edited the cards rules text.`);
   });
 }

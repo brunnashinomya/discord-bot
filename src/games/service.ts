@@ -65,10 +65,7 @@ export async function rewardSpades(
   const cfg = game().spades;
   const points = reward.instant ? cfg.pointsPerCard : reward.points;
   if (points <= 0) return null;
-  const res = await awardPoints(identity(member), 'spades', points, {
-    pointsPerCard: cfg.pointsPerCard,
-    maxCardsPerDay: cfg.maxCardsPerDay,
-  });
+  const res = await awardPoints(identity(member), 'spades', points);
   await announceGrants(channel, member, res.granted, 'winning in the arcade ♠');
   return res;
 }

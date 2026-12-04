@@ -38,7 +38,7 @@ Channels and roles accept a **name** (as shown in Discord, without `#`) or an **
 | `brand.websiteUrl` | `""` | Website where players message support (account, deposit, withdrawal); shown in tickets (empty = not shown) |
 | `brand.helpCentreUrl` | `""` | Help Centre (guides) link shown in tickets (empty = not shown) |
 | `channels.*` | `verify`, `welcome`, `registration`, `cards`, `arcade`, `memes`, `suggestions`, `bugReports`, `support`, `teamChat`, `modLog`, `hallOfFame` | Channel for each bot feature (see the comments in `game.yml`). `support: ""` switches support tickets off (the current setting) |
-| `roles.*` | `verified`, `player`, `moderator`, `team`, `founder`, `creator`, `vip`, `alphaTester` | Role names or IDs |
+| `roles.*` | `verified`, `player`, `moderator`, `team`, `founder`, `communityManager`, `creator`, `vip`, `alphaTester` | Role names or IDs |
 | `alphaTester.autoAssign` | `true` | Every verified member gets the Alpha Tester role. Set `false` at launch, then rename the role to OG in Discord and in `roles.alphaTester` |
 | `roles.unverified` | `""` | Role a verification bot (Security) gives on join and removes after the captcha. When it is removed, the bot gives `verified`. Empty = not used |
 | `announceRewardsIn` | `cards` | Where card rewards are announced: `cards` = every reward in the cards channel (a live feed), `same` = the channel where it was earned |
@@ -48,8 +48,9 @@ Channels and roles accept a **name** (as shown in Discord, without `#`) or an **
 | `leaderboard.minUniqueCards` | 5 | Cards needed to enter `!cards-table` (a hand needs 5) |
 | `leaderboard.minAllTimeCards` | 5 | Cards needed to enter `!cards-alltime` (cards/variety) |
 | `hearts.*` | see [economy.md](economy.md#-hearts-chat-activity) | Chat activity rewards. `channels: []` = all channels except `excludedChannels`. `pointsPerReactionGiven`, `maxReactionsGivenPerMessage`, `reactionGivenMaxAgeHours`, `maxReactionGivenPointsPerDay` control the reward for reacting to other posts |
-| `diamonds.*` | see [economy.md](economy.md#-diamonds-memes) | Meme rewards (`approveEmoji` ♦️). `viralTiers` (e.g. `[5, 10]`) and `pointsPerViralTier` control the viral bonus, which works without an approval |
+| `diamonds.*` | see [economy.md](economy.md#-diamonds-memes) | Meme and ♦ staff-pick rewards (`approveEmoji` ♦️). `maxCardsPerDay` covers every ♦ card. `viralTiers` (e.g. `[5, 10]`) and `pointsPerViralTier` control the viral bonus, which works without an approval |
 | `clubs.*` | see [economy.md](economy.md#-clubs-suggestions-and-bug-reports) | Suggestion and bug report rewards (`approveEmoji` ♣️) |
+| `staffPicks.*` | see [economy.md](economy.md#-staff-picks-great-posts-in-community-channels) | Staff ♣️ = one ♣ card, ♦️ = a meme approval's ♦ points, within each suit's limits. `channels`: where picks work (general, big-wins, giveaways-and-events, lounge voice chat); `[]` = every channel except `excludedChannels` |
 | `spades.*` | see [economy.md](economy.md#-spades-arcade-mini-games) | Arcade mini-games |
 | `reset.adminOnly` | `false` | `true` = only Administrators can `!reset-cards` |
 

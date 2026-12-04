@@ -23,7 +23,7 @@ import { maskEmail, normalizeEmail } from '../src/members/registration.js';
 import { rankAllTime } from '../src/seasons/service.js';
 import { emojiMatches } from '../src/util/emoji.js';
 import { cryptoRng } from '../src/util/random.js';
-import { dayKey, weekKey } from '../src/util/time.js';
+import { dayKey, msUntilNextDay, weekKey } from '../src/util/time.js';
 
 const cfg = parseGameConfig(readFileSync('config/game.yml', 'utf8'));
 setGameConfig(cfg);
@@ -66,6 +66,18 @@ describe('applyPoints', () => {
     const next = applyPoints(r.state, 1, caps, 'd2', 'w1');
     expect(next.cards).toBe(1);
   });
+  it('pays the one held card when the limit resets, without new points', () => {
+    const weekly = { pointsPerCard: 1, maxCardsPerWeek: 3 };
+    const r = applyPoints(empty, 5, weekly, 'd1', 'w1');
+    expect(r.cards).toBe(3);
+    expect(r.state.points).toBe(1); // 5th approval lost: only one card waits
+    expect(applyPoints(r.state, 0, weekly, 'd2', 'w1').cards).toBe(0); // same week
+    expect(applyPoints(r.state, 0, weekly, 'd8', 'w2').cards).toBe(1);
+  });
+  it('knows how long until midnight in the time zone', () => {
+    expect(msUntilNextDay(new Date('2026-12-04T23:59:00Z'), 'UTC')).toBe(60_000);
+    expect(msUntilNextDay(new Date('2026-12-04T00:00:00Z'), 'UTC')).toBe(86_400_000);
+  });
   it('caps per week', () => {
     const weekly = { pointsPerCard: 1, maxCardsPerWeek: 3 };
     let s = empty;
@@ -88,7 +100,9 @@ describe('hearts rules', () => {
     expect(qualifies('aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa', cfg.hearts).ok).toBe(false); // one word
   });
   it('detects repeated messages regardless of case and punctuation', () => {
-    expect(fingerprint(normalizeForHearts('Nice hand, well played!'))).toBe(fingerprint(normalizeForHearts('nice hand well played')));
+    expect(fingerprint(normalizeForHearts('Nice hand, well played!'))).toBe(
+      fingerprint(normalizeForHearts('nice hand well played')),
+    );
   });
 });
 

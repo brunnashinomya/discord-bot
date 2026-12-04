@@ -53,8 +53,6 @@ async function addDailyHeartPoints(memberId: string, points: number) {
   });
 }
 
-const caps = () => ({ pointsPerCard: game().hearts.pointsPerCard, maxCardsPerDay: game().hearts.maxCardsPerDay });
-
 export async function onMessageForHearts(message: Message<true>): Promise<void> {
   const cfg = game().hearts;
   if (!cfg.enabled || !message.member) return;
@@ -85,7 +83,7 @@ export async function onMessageForHearts(message: Message<true>): Promise<void> 
   const who = identity(message.member);
   await recordInteraction(who, 'qualifyingMessages');
   await addDailyHeartPoints(memberId, cfg.pointsPerMessage);
-  const res = await awardPoints(who, 'hearts', cfg.pointsPerMessage, caps());
+  const res = await awardPoints(who, 'hearts', cfg.pointsPerMessage);
   await announceGrants(message.channel, message.member, res.granted, 'being active in the chat ♥');
 }
 
@@ -168,7 +166,7 @@ export async function onReactionForHearts(
     const who = identity(author);
     await recordInteraction(who, 'reactionsReceived');
     await addDailyHeartPoints(author.id, cfg.pointsPerReactionReceived);
-    const res = await awardPoints(who, 'hearts', cfg.pointsPerReactionReceived, caps());
+    const res = await awardPoints(who, 'hearts', cfg.pointsPerReactionReceived);
     await announceGrants(message.channel, author, res.granted, 'getting reactions on your messages ♥');
   }
 
@@ -179,7 +177,7 @@ export async function onReactionForHearts(
       const who = identity(reactor);
       await recordInteraction(who, 'reactionsGiven');
       await addDailyHeartPoints(reactor.id, points);
-      const res = await awardPoints(who, 'hearts', points, caps());
+      const res = await awardPoints(who, 'hearts', points);
       await announceGrants(message.channel, reactor, res.granted, "reacting to other members' posts ♥");
     }
   }

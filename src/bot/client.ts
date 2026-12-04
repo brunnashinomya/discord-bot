@@ -3,6 +3,7 @@ import { onReactionForDrops, onMessageForDrops, resumeDrops } from '../cards/dro
 import { ALL_COMMANDS, commandMap, registerAllComponentHandlers } from '../commands/index.js';
 import { env } from '../config/env.js';
 import { onReactionForApprovals } from '../economy/approvals.js';
+import { startHeldCardsPayout } from '../economy/heldCards.js';
 import { onMessageForHearts, onReactionForHearts } from '../economy/hearts.js';
 import { syncAlphaTesters } from '../members/alphaTester.js';
 import { refreshPinnedRules } from '../cards/rulesPanel.js';
@@ -59,6 +60,7 @@ export function createClient(): Client {
       await resumeDrops(c);
       await refreshPinnedRules(guild);
       await syncAlphaTesters(guild).catch((err: unknown) => logger.error({ err }, 'Alpha Tester sync failed'));
+      startHeldCardsPayout(guild);
       logger.info(`Ready in ${guild.name} (${guild.memberCount} members)`);
     }),
   );
