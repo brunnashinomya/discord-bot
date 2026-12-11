@@ -20,7 +20,7 @@ import { spawnDrop } from '../cards/drops.js';
 import { grantCard } from '../cards/service.js';
 import { game } from '../config/game.js';
 import { refreshPinnedRules } from '../cards/rulesPanel.js';
-import { POSTED_TEXTS, postText, type PostedTextName } from '../setup/postedTexts.js';
+import { POSTED_TEXTS, TEXT_VERSIONS, postText, type PostedTextName, type TextVersion } from '../setup/postedTexts.js';
 import { getRulesTemplate, resetRulesText, setRulesText } from '../economy/rulesText.js';
 import { heartsDailyStats } from '../economy/stats.js';
 import { buildPlayersCsv } from '../export/csv.js';
@@ -265,18 +265,27 @@ export const postTextCommand: Command = {
   description: 'Post (or update) a team text from config/texts in its channel, e.g. the welcome message',
   category: 'moderation',
   access: 'admin',
-  options: [{ name: 'name', description: 'Which text', type: 'string', required: true, choices: POSTED_TEXTS }],
+  options: [
+    { name: 'name', description: 'Which text', type: 'string', required: true, choices: POSTED_TEXTS },
+    {
+      name: 'version',
+      description: 'bot-on = full server (default) · bot-off = for when the bot is not running',
+      type: 'string',
+      choices: TEXT_VERSIONS,
+    },
+  ],
   async run(ctx) {
     await ctx.defer(true);
     const name = ctx.str('name') as PostedTextName;
+    const version = (ctx.str('version') ?? 'bot-on') as TextVersion;
     let result: string;
     try {
-      result = await postText(ctx.guild, name);
+      result = await postText(ctx.guild, name, version);
     } catch (err) {
       throw new UserError((err as Error).message);
     }
     await ctx.reply(`✅ ${result}`, { ephemeral: true });
-    await modLog(ctx.guild, `📝 ${ctx.member} posted the ${name} text.`);
+    await modLog(ctx.guild, `📝 ${ctx.member} posted the ${version} ${name} text.`);
   },
 };
 

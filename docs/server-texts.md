@@ -6,16 +6,22 @@ All three are **posted by the bot**. Each text lives in a file in [`config/texts
 
 | Channel | File | Command |
 |---|---|---|
-| 👋│welcome | `welcome.md` | `/post-text name:welcome` |
-| 📜│rules | `rules.md` | `/post-text name:rules` |
-| 🛟│responsible-gaming | `responsible-gaming.md` | `/post-text name:responsible-gaming` |
+| 👋│welcome | `welcome.md` · `bot-off/welcome.md` | `/post-text name:welcome version:bot-on\|bot-off` |
+| 📜│rules | `rules.md` · `bot-off/rules.md` | `/post-text name:rules version:bot-on\|bot-off` |
+| 🛟│responsible-gaming | `responsible-gaming.md` (same for both) | `/post-text name:responsible-gaming` |
 
 - Only admins can run `/post-text`.
+- **Two versions of each text:** `version:bot-on` (default) is the full server with the card game and rewards sign-up. `version:bot-off` is for when the bot is not running 24/7 and its channels are hidden. The bot-off files are in [`config/texts/bot-off/`](../config/texts/bot-off/). A text without a bot-off file (responsible-gaming) uses the same text for both.
+- **Switching version** edits the same message in place, e.g. `/post-text name:welcome version:bot-off`, and later `/post-text name:welcome version:bot-on` when the bot is back. The bot only needs to be running while you post.
 - **To change a text:** edit its file and run the command again. The bot edits its own message in place (no new message, no code change, no restart).
 - Channel names like `#📜│rules` become clickable links automatically, and `{prefix}` becomes the command prefix (`!`).
 - A text longer than 2,000 characters (Discord's limit) is posted as several messages, split between paragraphs.
 - Link previews are turned off, so links don't add big website cards.
 - If you posted one of these texts by hand before, delete that message.
+- **Banner image above a text:** put the image in [`config/texts/banners/`](../config/texts/banners/), named after the text: `welcome.png`, `rules.png`, `responsible-gaming.png` (`.jpg`, `.jpeg`, `.gif` and `.webp` work too). Then run `/post-text` for that text. The bot posts the banner first, with the text right below it. The same banner is used for bot-on and bot-off.
+  - The first time you add (or remove) a banner, the bot deletes its old message(s) and posts banner + text again, because Discord can't put a message above one that is already there.
+  - To change a banner, replace the file (same name) and run `/post-text` again: the image is swapped in place.
+  - Use a wide image: the current banners are **2000 × 1000 px** (2:1). Max 10 MB.
 
 The webhook method below is still useful for one-off posts, like announcements.
 

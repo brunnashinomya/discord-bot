@@ -56,7 +56,7 @@ With Docker instead: `docker compose up -d --build` (see [docs/hosting.md](docs/
 | `!economy-stats` | moderators | Activity numbers to tune the economy |
 | `/cards-rules-edit` · `!cards-rules-reset` | moderators | Customize the rules text |
 | `/setup-server` | admins | Builds the whole server: roles, channels, forums, permissions, panels |
-| `/post-text` | admins | Posts or updates the welcome, rules and responsible gaming texts from `config/texts/` |
+| `/post-text` | admins | Posts or updates the welcome, rules and responsible gaming texts from `config/texts/`, in the bot-on or bot-off version |
 | `/community-stats` `/member-stats` `/top-active` `/voice-log` `/stage-events` `/stats-export` | staff | Activity, retention, voice and Stage time, busiest times, per member and combined (+ weekly report in mod-log) |
 
 Full reference: [docs/commands.md](docs/commands.md).

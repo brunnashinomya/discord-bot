@@ -132,6 +132,6 @@ The **weekly report** is posted automatically every Monday at 10:00 UTC in ðŸ“‹â
 | Command | Notes |
 |---|---|
 | `/setup-server [lock:yes\|no]` | Builds roles, channels, forums, permissions and panels from `config/server-layout.yml`. Safe to run again. See [server-setup.md](server-setup.md) |
-| `/post-text name:<welcome\|rules\|responsible-gaming>` | Posts a text from `config/texts/<name>.md` in its channel. Run it again after editing the file: the message is edited in place. See [server-texts.md](server-texts.md) |
+| `/post-text name:<welcome\|rules\|responsible-gaming> [version:<bot-on\|bot-off>]` | Posts a text from `config/texts/<name>.md` (bot-on, default) or `config/texts/bot-off/<name>.md` (bot-off: for when the bot is not running) in its channel. Run it again after editing the file or to switch version: the message is edited in place. See [server-texts.md](server-texts.md) |
 
 `!reset-cards` can be limited to admins with `reset.adminOnly: true` in `game.yml`.
